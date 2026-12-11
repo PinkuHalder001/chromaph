@@ -1,0 +1,74 @@
+# chromaph 0.6.0
+
+* Palette collection expanded to 150 palettes, 83 of them
+  colourblind-friendly, 31 with a full 10 colours: ColorBrewer sets,
+  more journals (Nature Methods, Cell Reports, Immunity, Genome
+  Biology, Nucleic Acids Research, Bioinformatics, Nature Genetics,
+  Nature Medicine, Science Advances, Lancet Oncology, JAMA Oncology),
+  nature-inspired and bioinformatics collections.
+* New `chromaph_alpha()` and `add_alpha()` for colour opacity.
+* New `chromaph_cmyk()` for CMYK print values.
+* Standalone HTML preview: Journal/Palette/Plot sections,
+  colourblind and strict no-red-plus-green filters, plot categories,
+  deuteranopia plot preview, opacity slider, click-to-copy hex/R/
+  Python/ggplot2 codes, CMYK section, build-your-own palette with
+  live colourblind checking and plot preview, Adobe .ase and
+  GIMP .gpl export, search by contained colour, palette of the day,
+  dark mode, user guide and disclaimer.
+
+# chromaph 0.4.3
+
+* Plot gallery extended to 24 types: UpSet and circos/chord added,
+  in the package, the Shiny app and the standalone HTML preview.
+
+# chromaph 0.4.2
+
+* Plot gallery extended to 22 types: alluvial, Sankey and Venn added
+  (lollipop was already included), in both the package and the
+  standalone HTML preview.
+
+* Palette audit against published sources: Okabe-Ito and Paul Tol
+  bright/vibrant verified exact; Tol muted verified as the same colour set.
+* Fixed `fluorescence` (cyan too close to magenta under deuteranopia)
+  and `pnas` (two blues too close) after CVD simulation audit.
+* Beautiful README with palette preview image; MIT licence throughout.
+
+# chromaph 0.4.1
+
+Expert bug-check, step 2 (adversarial audit):
+
+* Fixed `scale_fill_chromaph()` / `scale_fill_phue()` silently acting as
+  colour scales, so fill plots used ggplot2 default colours.
+* Semantic palettes (`dna_bases`, `volcano_groups`, ...) now map by name
+  in scales and `assign_colours()`, not by factor order.
+* `plot_gallery()` no longer disturbs the user's RNG, and its volcano /
+  heatmap demos now use the selected palette instead of fixed colours.
+* `recommend_palette(colourblind = TRUE)` returns only colourblind-
+  friendly palettes; `science` is no longer claimed friendly (red+green).
+* `figure_checklist()` warns when a palette has fewer colours than groups;
+  `best_subset()` errors instead of returning too few colours.
+* `plot_volcano()` drops NA p-values (filtered DESeq2 rows) with a
+  warning and labels only significant genes.
+* Shiny: accessibility preview shows exactly the selected/exported
+  colours; the optimised fallback for too many groups is now labelled.
+
+# chromaph 0.4.0
+
+* Renamed to ChromapH (*chroma* + pH).
+* Expert tools: `optimise_palette()`, `best_subset()`, `assign_colours()`,
+  `check_contrast()` and `figure_checklist()`.
+* `plot_gallery()` with 19 high-impact journal plot types.
+* Redesigned Shiny app: `run_chromaph_app()`.
+
+# chromaph 0.3.0
+
+* Interactive Shiny palette explorer.
+
+# chromaph 0.2.0
+
+* Nature-inspired and bioinformatics palette collections (63 palettes).
+
+# chromaph 0.1.0
+
+* First release: journal-style and colourblind-friendly palettes,
+  ggplot2 scales, themes, CVD simulation and journal-sized export.
