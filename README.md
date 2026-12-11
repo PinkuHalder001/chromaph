@@ -21,6 +21,8 @@ a 24-plot-type gallery, and an interactive Shiny app.
 
 ![All 150 ChromapH palettes](man/figures/palettes.png)
 
+![Sample graphs coloured with ChromapH](man/figures/sample-graphs.png)
+
 ## ✨ Features
 
 - 🎨 **150 palettes** in four collections (see below)
