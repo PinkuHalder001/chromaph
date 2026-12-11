@@ -26,7 +26,7 @@ a 24-plot-type gallery, and an interactive Shiny app.
 ## ✨ Features
 
 - 🎨 **150 palettes** in four collections (see below)
-- ♿ **Colourblind-first**: Okabe–Ito, Paul Tol, viridis/cividis, CVD
+- 👁️ **Colourblind-first**: Okabe–Ito, Paul Tol, viridis/cividis, CVD
   simulation (deuteranopia, protanopia, tritanopia, greyscale) and
   distinguishability scoring
 - 🧬 **Bioinformatics-ready**: 32-colour single-cell clusters, spatial
@@ -123,7 +123,7 @@ chromaph_palette("mutation_classes") # COSMIC-style SNV classes
 chromaph_palette("cell_cycle")       # G1 S G2M
 ```
 
-## ♿ Colourblind checking
+## 👁️ Colourblind checking
 
 About 1 in 12 men and 1 in 200 women have colour-vision deficiency — in a
 room of reviewers, that is usually at least one person. Nature and Cell
