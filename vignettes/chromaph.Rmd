@@ -1,0 +1,55 @@
+---
+title: "Getting started with ChromapH"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ChromapH}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+ChromapH helps bioinformaticians choose publication-quality colours:
+journal-ready, nature-inspired and colourblind-checked.
+
+```{r setup}
+library(chromaph)
+library(ggplot2)
+```
+
+## Browse palettes
+
+```{r}
+list_palettes(colourblind = TRUE)
+preview_palette("nature", cvd = TRUE)
+```
+
+## Use in ggplot2
+
+```{r}
+ggplot(mtcars, aes(factor(cyl), mpg, fill = factor(cyl))) +
+  geom_boxplot() +
+  scale_fill_chromaph("nature") +
+  theme_chromaph()
+```
+
+## Many groups
+
+```{r}
+optimise_palette(20)
+assign_colours(c("T cells", "B cells", "NK cells"))
+```
+
+## Before you submit
+
+```{r}
+figure_checklist("nature", n_groups = 5)
+```
+
+## Interactive app
+
+```{r, eval = FALSE}
+run_chromaph_app()
+```
