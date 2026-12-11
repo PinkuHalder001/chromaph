@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChromapH — palette preview with all plot types</title>
+<style>
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#f6f7fb;margin:0;padding:20px;color:#1a1a2e}
+header{background:linear-gradient(90deg,#0072B2,#009E73,#E69F00,#D55E00,#CC79A7);color:#fff;padding:22px 28px;border-radius:14px}
+header h1{margin:0;font-size:40px} header p{margin:4px 0 0}
+.controls{margin:16px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.section{background:#fff;border-radius:14px;padding:14px 16px;margin:14px 0;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.section h3{margin:0 0 10px;font-size:18px}
+details{margin:8px 0;border-top:1px solid #e3e8f0;padding-top:8px}
+summary{cursor:pointer;font-size:15px}
+details p{margin:6px 0;color:#334}
+.tick{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:10px 0}
+.tick input{width:20px;height:20px;accent-color:#009E73}
+.cvd-sim{filter:url(#deuteranopiaFilter)}
+#plots svg circle,#plots svg rect,#plots svg path,#plots svg polygon,#plots svg line{fill-opacity:var(--alpha,1);stroke-opacity:var(--alpha,1)}
+input[type=range]{width:180px;accent-color:#0072B2}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-weight:700;font-size:14px;color:#334}
+#applyBtn{padding:11px 26px;font-size:16px;font-weight:700;background:linear-gradient(90deg,#0072B2,#009E73)}
+#applyBtn:hover{filter:brightness(1.12)}
+select,input{padding:9px 12px;border-radius:9px;border:1px solid #ccd;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;padding:12px;cursor:pointer;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.card:hover{outline:2px solid #0072B2}.card.sel{outline:3px solid #D55E00}
+.card h4{margin:0 0 8px;font-size:15px}.sw{display:flex;height:26px;border-radius:6px;overflow:hidden}
+.sw div{flex:1}.meta{font-size:12px;color:#667;margin-top:6px}
+.codes{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700;
+ padding:4px 7px;border-radius:6px;background:#eef2f7;border:1px solid #d5dde8;cursor:pointer}
+.code:hover{background:#0072B2;color:#fff}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;
+ padding:12px 22px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+.copybtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.copybtns button{background:#334}
+#detail{background:#fff;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(20,30,60,.1)}
+.hex{display:inline-block;padding:8px 10px;margin:3px;border-radius:8px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;text-shadow:0 0 4px rgba(0,0,0,.7)}
+.plots{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.plot{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.plot h4{margin:4px 0 6px;text-align:center}
+.cvdrow{display:flex;align-items:center;gap:8px;margin:4px 0}.cvdrow span{width:130px;font-size:13px}
+.cvdrow .sw{flex:1}
+button{padding:9px 14px;border-radius:9px;border:0;background:#0072B2;color:#fff;font-size:15px;cursor:pointer}
+body.dark{background:#12121e;color:#e8e8f0}
+body.dark .section,body.dark #detail,body.dark .card,body.dark .plot{background:#1e1e30;color:#e8e8f0}
+body.dark .meta,body.dark details p{color:#b8b8cc}
+body.dark .code{background:#2a2a42;color:#e8e8f0;border-color:#444}
+body.dark select,body.dark input{background:#2a2a42;color:#e8e8f0;border:1px solid #555}
+</style></head><body>
+<header style="position:relative"><h1>ChromapH</h1>
+<div style="position:absolute;top:18px;right:18px;display:flex;gap:6px">
+<button onclick="document.body.classList.remove('dark')" style="background:#f0f0f5;color:#1a1a2e">☀️ Default</button>
+<button onclick="document.body.classList.add('dark')" style="background:#1a1a2e;color:#fff">🌙 Dark</button>
+</div><p>Publication colours for bioinformaticians — click a palette, see it in all 24 journal plot types. No installation needed.</p></header>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="deuteranopiaFilter"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+</defs></svg>
+
+<div class="section"><h3>📰 Journal</h3>
+<div class="controls" style="margin:0">
+<div class="field"><label for="journal">Choose your target journal</label>
+<select id="journal" onchange="applyFilters(false,'journal')">
+<option value="all">All journals</option>
+<option value="nature">Nature / Nature Portfolio</option>
+<option value="science">Science</option>
+<option value="cell">Cell / Cell Press</option>
+<option value="lancet">The Lancet</option>
+<option value="nejm">NEJM</option>
+<option value="jama">JAMA</option>
+<option value="bmj">BMJ</option>
+<option value="pnas">PNAS</option>
+<option value="plos">PLOS</option>
+<option value="elife">eLife</option>
+<option value="nature_methods">Nature Methods</option>
+<option value="cell_reports">Cell Reports</option>
+<option value="immunity">Immunity</option>
+<option value="genome_biology">Genome Biology</option>
+<option value="nucleic_acids_research">Nucleic Acids Research</option>
+<option value="bioinformatics_journal">Bioinformatics (OUP)</option>
+</select></div>
+</div></div>
+
+<div class="section"><h3>🎨 Palette</h3>
+<div class="controls" style="margin:0">
+<div class="field"><label for="collection">Collection</label>
+<select id="collection" onchange="applyFilters(false)"><option value="all">All collections</option><option value="journal">Journal styles</option><option value="nature">Nature-inspired</option><option value="bio">Bioinformatics</option></select></div>
+<div class="field"><label for="type">Palette type</label>
+<select id="type" onchange="applyFilters(false)"><option value="all">All types</option><option value="qualitative">Qualitative (groups)</option><option value="sequential">Sequential (continuous)</option><option value="diverging">Diverging (fold-change)</option></select></div>
+<div class="field"><label for="search">Search palette</label>
+<input id="search" placeholder="e.g. nature, coral, umap..."></div>
+<label class="tick"><input type="checkbox" id="cbOnly" onchange="applyFilters(false)"> Colourblind-friendly only</label>
+<label class="tick"><input type="checkbox" id="strictRG" onchange="applyFilters(false)"> Strict: no red + green together</label>
+<div class="field"><label for="colourSearch">Search by colour</label>
+<input type="color" id="colourSearch" value="#009E73" style="width:70px;height:42px;padding:2px"></div>
+<label class="tick"><input type="checkbox" id="useColourSearch" onchange="applyFilters(false)"> Palettes containing this colour</label>
+<button onclick="resetAll()" style="background:#667">Reset all filters</button>
+<p style="flex-basis:100%;margin:0;color:#556;font-size:14px">Note: a colourblind-friendly palette can still contain a reddish and a greenish colour — what matters is that they differ in lightness, so they stay separable in the deuteranopia preview below. Every palette here was checked by simulation; tick "Preview plots as colourblind" to verify with your own eyes.</p>
+</div></div>
+
+<div class="section"><h3>📊 Plot</h3>
+<div class="controls" style="margin:0">
+<div class="field"><label for="plotCat">Plot category</label>
+<select id="plotCat" onchange="applyFilters(false)">
+<option value="all">All 24 plot types</option>
+<option value="highthroughput">High-throughput / omics (volcano, UMAP, MA, heatmap...)</option>
+<option value="singlecell">Single-cell &amp; spatial (UMAP, PCA, dot plot...)</option>
+<option value="clinical">Clinical (Kaplan-Meier, forest, ROC...)</option>
+<option value="general">General (boxplot, violin, bar, line...)</option>
+<option value="sets">Sets &amp; flows (Venn, UpSet, alluvial, Sankey, chord)</option>
+</select></div>
+<label class="tick"><input type="checkbox" id="cvdPlots" onchange="applyFilters(false)"> Preview plots as colourblind (deuteranopia)</label>
+<div class="field"><label for="alpha">Colour opacity: <span id="alphaVal">100%</span></label>
+<input type="range" id="alpha" min="10" max="100" value="100" oninput="setAlpha(this.value)"></div>
+<button id="applyBtn" onclick="applyFilters()">Enter ↵</button>
+</div></div>
+<p id="filterMsg" style="color:#556;margin:0 0 10px"></p>
+<div class="section"><h3>🚀 Easiest way to use these colours</h3>
+<p style="margin:4px 0"><b>No installation:</b> click any hex code below to copy it into Illustrator, PowerPoint, GraphPad or your existing script.</p>
+<p style="margin:4px 0"><b>R / ggplot2 (one line):</b></p>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">remotes::install_github("PinkuHalder001/chromaph")  # once
+library(chromaph)
+ggplot(df, aes(x, y, colour = group)) + geom_point() +
+  scale_colour_chromaph("nature") + theme_chromaph()</pre>
+<p style="margin:4px 0"><b>Seurat (R):</b> <code>DimPlot(obj, cols = chromaph_palette("scrna_clusters"))</code></p>
+<p style="margin:4px 0"><b>ComplexHeatmap (R):</b> <code>Heatmap(mat, col = circlize::colorRamp2(c(-2,0,2), chromaph_palette("expression")))</code></p>
+<p style="margin:4px 0"><b>scanpy / matplotlib (Python):</b> click "Copy Python list" on a palette, then <code>sc.pl.umap(adata, color="clusters", palette=[...])</code></p>
+<p style="margin:4px 0"><b>Opacity:</b> <code>chromaph_alpha("nature", 0.6)</code> for overlapping points.</p>
+</div>
+<div class="section"><h3>📖 User guide — every way to use ChromapH</h3>
+<details open><summary><b>1. No installation (anyone, 10 seconds)</b></summary>
+<p>Click any hex code on a palette card to copy it. Paste into Illustrator, PowerPoint, GraphPad, Inkscape or an existing script. Use the buttons on the selected palette to copy all hex codes, an R vector, a Python list, or ggplot2 code.</p></details>
+<details><summary><b>2. Choose a palette (30 seconds)</b></summary>
+<p>Pick your target <b>Journal</b>, tick <b>Colourblind-friendly only</b> and/or <b>Strict: no red + green</b> if needed, choose a <b>Plot</b> category (e.g. High-throughput / omics for volcano and UMAP), then click a palette card. All 24 sample plots recolour instantly. Tick <b>Preview plots as colourblind</b> to check readability, and use the <b>opacity slider</b> for dense points.</p></details>
+<details><summary><b>3. R + ggplot2</b></summary>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">remotes::install_github("PinkuHalder001/chromaph")  # once
+library(chromaph); library(ggplot2)
+
+# colour = in aes()  ->  scale_colour_chromaph()
+ggplot(df, aes(x, y, colour = group)) + geom_point() +
+  scale_colour_chromaph("nature") + theme_chromaph()
+
+# fill = in aes()  ->  scale_fill_chromaph()
+ggplot(df, aes(group, value, fill = group)) + geom_boxplot() +
+  scale_fill_chromaph("cell") + theme_chromaph()
+
+# continuous values: gradient palettes interpolate automatically
+ggplot(df, aes(x, y, fill = expression)) + geom_tile() +
+  scale_fill_chromaph("viridis")
+
+scale_colour_chromaph("nature", direction = -1)  # reverse order</pre></details>
+<details><summary><b>4. Seurat / single-cell (R)</b></summary>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">DimPlot(obj, cols = chromaph_palette("scrna_clusters"))
+FeaturePlot(obj, "CD3D", cols = chromaph_palette("expression"))</pre></details>
+<details><summary><b>5. ComplexHeatmap (R)</b></summary>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">Heatmap(mat, col = circlize::colorRamp2(
+  c(-2, 0, 2), chromaph_palette("expression")))</pre></details>
+<details><summary><b>6. Python: scanpy / matplotlib</b></summary>
+<p>Click <b>Copy Python list</b> on a palette, then:</p>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">sc.pl.umap(adata, color="clusters",
+           palette=['#0072B2', '#E69F00', '#009E73'])</pre></details>
+<details><summary><b>7. Opacity (alpha)</b></summary>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">chromaph_alpha("nature", 0.6)                 # whole palette
+chromaph_alpha("volcano_groups", c(.9,.9,.3)) # per colour
+add_alpha(c("#0072B2", "#D55E00"), 0.5)       # any colours</pre>
+<p>In this preview, drag the opacity slider — copied codes then include the alpha channel.</p></details>
+<details><summary><b>8. Many groups, fixed colours, checks (R)</b></summary>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">optimise_palette(20)                       # 20 maximally distinct colours
+assign_colours(c("WT","KO","Rescue"), "nature")  # fixed group->colour map
+check_palette("nature")                    # colourblind simulation report
+figure_checklist("nature", n_groups = 6)   # pre-submission check
+save_journal_figure(p, "fig1.pdf", journal = "nature")</pre></details>
+<details><summary><b>9. Interactive app (R)</b></summary>
+<pre style="background:#1a1a2e;color:#e8e8f0;padding:12px;border-radius:10px;overflow-x:auto">library(chromaph)
+run_chromaph_app()</pre></details>
+<p style="color:#556">ChromapH is free under the MIT licence. Journal palettes are curated to each journal's figure style and accessibility guidance; most journals do not publish one official palette.</p>
+</div>
+<div id="toast"></div>
+<div id="detail"></div>
+<div class="section"><h3>🌟 Palette of the day</h3>
+<p id="potd" style="margin:4px 0"></p>
+<button onclick="pick(paletteOfDay().name)">Load today's palette</button></div>
+
+<div class="section"><h3>🎨 Build your own palette</h3>
+<p style="color:#556;margin:4px 0">Add colours from the selected palette or type a hex code. Your combination is colourblind-checked live.</p>
+<div class="controls" style="margin:0">
+<button onclick="addSelectedToBuilder()">Add selected palette colours</button>
+<div class="field"><label for="customHex">Custom hex</label>
+<input id="customHex" placeholder="#0072B2" style="width:110px"></div>
+<button onclick="addCustom()">Add colour</button>
+<button onclick="builder=[];renderBuilder()" style="background:#667">Clear</button>
+</div>
+<div id="builder" style="margin-top:10px"></div>
+<h4 style="margin:14px 0 6px">Preview your palette</h4>
+<div class="plots" id="builderPreview"></div>
+<p id="builderMsg" style="color:#556"></p>
+<div class="copybtns">
+<button onclick="copyBuilder('hex')">Copy hex codes</button>
+<button onclick="copyBuilder('r')">Copy R vector</button>
+<button onclick="copyBuilder('python')">Copy Python list</button>
+</div></div>
+
+<div class="section"><h3>💾 Export palette file</h3>
+<p style="color:#556;margin:4px 0">Download the selected palette for Adobe Illustrator/InDesign (.ase) or GIMP/Inkscape (.gpl).</p>
+<div class="copybtns">
+<button onclick="exportASE()">Download .ase (Adobe)</button>
+<button onclick="exportGPL()">Download .gpl (GIMP/Inkscape)</button>
+</div></div>
+
+<div class="section"><h3>🖨️ CMYK colours (for print)</h3>
+<p style="color:#556;margin:4px 0">CMYK values for the selected palette, converted from RGB. Use these in Illustrator/InDesign for print figures. Note: some bright RGB colours cannot be reproduced exactly in CMYK and will print slightly duller — always proof before submission.</p>
+<div id="cmyk"></div>
+<div class="copybtns"><button onclick="copyCMYK()">Copy all CMYK values</button></div>
+</div>
+<h2 id="plotsHeading">All 24 sample plot types</h2>
+<div class="plots" id="plots"></div>
+<h2>Palettes</h2>
+<div class="grid" id="grid"></div>
+<div class="section" style="background:#fff8e6"><h3>⚠️ Disclaimer</h3>
+<p style="color:#554;margin:6px 0">ChromapH is an independent, free tool (MIT licence) and is <b>not affiliated with, endorsed by, or sponsored by</b> Nature, Science, Cell Press, The Lancet, NEJM, JAMA, BMJ, PNAS, PLOS, eLife or any other journal or publisher named here. Journal names are used only to describe figure styles.</p>
+<p style="color:#554;margin:6px 0">Most journals do not publish one official colour palette. The journal palettes in ChromapH are <b>curated interpretations</b> of each journal's published figure style and accessibility guidance, not official palettes. Always check your target journal's current author guidelines before submission.</p>
+<p style="color:#554;margin:6px 0">Colourblind-friendliness was assessed by software simulation (deuteranopia, protanopia, tritanopia) and published colour schemes. Simulation is an approximation: individual colour vision varies, and print/screen rendering differs. Final responsibility for figure accessibility rests with the author.</p>
+<p style="color:#554;margin:6px 0">The software is provided "as is", without warranty of any kind, under the MIT licence. Palette sources (Okabe–Ito, Paul Tol, ColorBrewer, viridis and others) remain credited to their original authors.</p>
+</div>
+<script>
+const PALS=[{"name": "okabe_ito", "type": "qualitative", "cb": true, "source": "Okabe & Ito; Wong, Nature Methods 2011", "cols": ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#000000"]}, {"name": "tol_bright", "type": "qualitative", "cb": true, "source": "Paul Tol, SRON technical note", "cols": ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"]}, {"name": "tol_muted", "type": "qualitative", "cb": true, "source": "Paul Tol, SRON technical note", "cols": ["#332288", "#88CCEE", "#44AA99", "#117733", "#999933", "#DDCC77", "#CC6677", "#882255", "#AA4499"]}, {"name": "tol_vibrant", "type": "qualitative", "cb": true, "source": "Paul Tol, SRON technical note", "cols": ["#EE7733", "#0077BB", "#33BBEE", "#EE3377", "#CC3311", "#009988", "#BBBBBB"]}, {"name": "blue_orange", "type": "qualitative", "cb": true, "source": "Safest two-group pairing for all CVD types", "cols": ["#0072B2", "#E69F00"]}, {"name": "fluorescence", "type": "qualitative", "cb": true, "source": "Magenta/green replaces red/green for microscopy channels", "cols": ["#FF00FF", "#00C853", "#0072B2", "#FFC000"]}, {"name": "nature", "type": "qualitative", "cb": true, "source": "Nature Portfolio guidance: colourblind-safe, no red/green", "cols": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#000000"]}, {"name": "science", "type": "qualitative", "cb": false, "source": "Science (AAAS) style: strong blue/orange/teal contrast", "cols": ["#00539F", "#E87722", "#009B9B", "#7A1FA2", "#C1272D", "#4D7C0F", "#666666"]}, {"name": "cell", "type": "qualitative", "cb": true, "source": "Cell Press guidance: RGB, never red with green", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#332288", "#000000"]}, {"name": "lancet", "type": "qualitative", "cb": false, "source": "The Lancet journal style", "cols": ["#00468B", "#ED0000", "#42B540", "#0099B4", "#925E9F", "#FDAF91", "#AD002A", "#ADB6B6", "#1B1919"]}, {"name": "nejm", "type": "qualitative", "cb": false, "source": "New England Journal of Medicine style", "cols": ["#BC3C29", "#0072B5", "#E18727", "#20854E", "#7876B1", "#6F99AD", "#FFDC91", "#EE4C97"]}, {"name": "jama", "type": "qualitative", "cb": false, "source": "JAMA journal style", "cols": ["#374E55", "#DF8F44", "#00A1D5", "#B24745", "#79AF97", "#6A6599", "#80796B"]}, {"name": "bmj", "type": "qualitative", "cb": false, "source": "BMJ journal style", "cols": ["#2A6EBB", "#E31B23", "#009444", "#F7941D", "#92278F", "#00AEEF", "#808285"]}, {"name": "pnas", "type": "qualitative", "cb": true, "source": "PNAS style, colourblind-checked ordering", "cols": ["#00539F", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#000000"]}, {"name": "plos", "type": "qualitative", "cb": true, "source": "PLOS style, colourblind-checked ordering", "cols": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#000000"]}, {"name": "elife", "type": "qualitative", "cb": true, "source": "eLife style, colourblind-checked ordering", "cols": ["#0072B2", "#E87722", "#009E73", "#7A1FA2", "#56B4E9", "#D55E00", "#000000"]}, {"name": "viridis", "type": "sequential", "cb": true, "source": "Perceptually uniform; heatmaps, expression, intensity", "cols": ["#440154", "#414487", "#2A788E", "#22A884", "#7AD151", "#FDE725"]}, {"name": "cividis", "type": "sequential", "cb": true, "source": "Optimised for colour-vision deficiency", "cols": ["#00224E", "#39486B", "#5D6C7B", "#8A8B7A", "#B9A96B", "#FEE838"]}, {"name": "magma", "type": "sequential", "cb": true, "source": "Perceptually uniform, dark to bright", "cols": ["#000004", "#3B0F4F", "#8C2981", "#DE4968", "#FE9F6D", "#FCFDBF"]}, {"name": "plasma", "type": "sequential", "cb": true, "source": "Perceptually uniform", "cols": ["#0D0887", "#6A00A8", "#B12A90", "#E16462", "#FCA636", "#F0F921"]}, {"name": "blues", "type": "sequential", "cb": true, "source": "Single-hue blue, print-safe", "cols": ["#F7FBFF", "#C6DBEF", "#6BAED6", "#2171B5", "#08306B"]}, {"name": "teals", "type": "sequential", "cb": true, "source": "Single-hue teal, print-safe", "cols": ["#F5F5F5", "#B2DFDB", "#4DB6AC", "#00897B", "#004D40"]}, {"name": "blue_white_orange", "type": "diverging", "cb": true, "source": "Fold-change / log2FC; white at zero", "cols": ["#0072B2", "#56B4E9", "#F7F7F7", "#FDBF6F", "#E69F00"]}, {"name": "blue_white_red", "type": "diverging", "cb": true, "source": "Classic heatmap diverging, colourblind-checked", "cols": ["#2166AC", "#92C5DE", "#F7F7F7", "#F4A582", "#B2182B"]}, {"name": "purple_white_orange", "type": "diverging", "cb": true, "source": "Diverging alternative to red/green", "cols": ["#5E3C99", "#B2ABD2", "#F7F7F7", "#FDB863", "#E66101"]}, {"name": "greyscale", "type": "qualitative", "cb": true, "source": "Print-safe greys, at least 20% apart (Cell Press guidance)", "cols": ["#000000", "#4D4D4D", "#808080", "#B3B3B3", "#D9D9D9"]}, {"name": "coral_reef", "type": "qualitative", "cb": false, "source": "Nature-inspired: coral reef", "cols": ["#FF6F61", "#FF9A8B", "#FFC3A0", "#2EC4B6", "#011627", "#FDFFFC", "#E71D36", "#FF9F1C"]}, {"name": "rainforest", "type": "qualitative", "cb": false, "source": "Nature-inspired: tropical rainforest canopy", "cols": ["#1B4332", "#2D6A4F", "#40916C", "#74C69D", "#B7E4C7", "#F4A261", "#E76F51", "#264653"]}, {"name": "autumn_leaves", "type": "qualitative", "cb": false, "source": "Nature-inspired: autumn foliage", "cols": ["#9D0208", "#D00000", "#DC2F02", "#E85D04", "#F48C06", "#FAA307", "#FFBA08", "#6A040F"]}, {"name": "cherry_blossom", "type": "qualitative", "cb": false, "source": "Nature-inspired: sakura in spring", "cols": ["#FFC8DD", "#FFAFCC", "#BDE0FE", "#A2D2FF", "#CDB4DB", "#FFC8A2", "#8ECAE6", "#FB6F92"]}, {"name": "lavender_field", "type": "qualitative", "cb": false, "source": "Nature-inspired: Provence lavender", "cols": ["#5E548E", "#9F86C0", "#BE95C4", "#E0B1CB", "#FEEAFA", "#7F7CAF", "#CDB4DB", "#3C096C"]}, {"name": "alpine_meadow", "type": "qualitative", "cb": false, "source": "Nature-inspired: alpine wildflowers", "cols": ["#606C38", "#283618", "#DDA15E", "#BC6C25", "#FEFAE0", "#588157", "#A3B18A", "#E07A5F"]}, {"name": "savanna", "type": "qualitative", "cb": false, "source": "Nature-inspired: African savanna", "cols": ["#CB997E", "#DDBEA9", "#FFE8D6", "#B7B7A4", "#A5A58D", "#6B705C", "#3F4238", "#D4A373"]}, {"name": "tide_pool", "type": "qualitative", "cb": true, "source": "Nature-inspired: rock pools, colourblind-checked order", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#332288", "#117733"]}, {"name": "butterfly", "type": "qualitative", "cb": false, "source": "Nature-inspired: butterfly wings", "cols": ["#3A86FF", "#8338EC", "#FF006E", "#FB5607", "#FFBE0B", "#06D6A0", "#118AB2", "#073B4C"]}, {"name": "peacock", "type": "qualitative", "cb": false, "source": "Nature-inspired: peacock feather", "cols": ["#03045E", "#0077B6", "#00B4D8", "#90E0EF", "#2A9D8F", "#E9C46A", "#F4A261", "#264653"]}, {"name": "botanical", "type": "qualitative", "cb": false, "source": "Nature-inspired: botanical illustration", "cols": ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#BC4749", "#DDA15E", "#606C38", "#283618"]}, {"name": "fungi", "type": "qualitative", "cb": false, "source": "Nature-inspired: forest fungi", "cols": ["#7F5539", "#9C6644", "#B08968", "#DDB892", "#EDE0D4", "#606C38", "#BC4749", "#3D405B"]}, {"name": "honeybee", "type": "qualitative", "cb": false, "source": "Nature-inspired: honey and hive", "cols": ["#FFBA08", "#FAA307", "#F48C06", "#E85D04", "#DC2F02", "#9D0208", "#370617", "#FFE8D6"]}, {"name": "earth_tones", "type": "qualitative", "cb": false, "source": "Nature-inspired: soil and stone", "cols": ["#582F0E", "#7F4F24", "#936639", "#A68A64", "#B6AD90", "#C2C5AA", "#656D4A", "#414833"]}, {"name": "ocean_depths", "type": "sequential", "cb": true, "source": "Nature-inspired: surface to deep ocean", "cols": ["#CAF0F8", "#90E0EF", "#00B4D8", "#0077B6", "#03045E"]}, {"name": "glacier", "type": "sequential", "cb": true, "source": "Nature-inspired: glacial ice", "cols": ["#F8F9FA", "#DEE2E6", "#ADB5BD", "#6C757D", "#495057", "#212529"]}, {"name": "aurora", "type": "sequential", "cb": false, "source": "Nature-inspired: northern lights", "cols": ["#0B132B", "#1C2541", "#3A506B", "#5BC0BE", "#6FFFE9", "#CFFFE5"]}, {"name": "sunset", "type": "sequential", "cb": false, "source": "Nature-inspired: sunset sky", "cols": ["#370617", "#9D0208", "#DC2F02", "#F48C06", "#FFBA08", "#FFE8D6"]}, {"name": "desert_dunes", "type": "sequential", "cb": true, "source": "Nature-inspired: desert sand", "cols": ["#FFE8D6", "#DDBEA9", "#CB997E", "#A98467", "#6C5849"]}, {"name": "forest_mist", "type": "sequential", "cb": true, "source": "Nature-inspired: misty forest", "cols": ["#EDF6F9", "#B7E4C7", "#74C69D", "#40916C", "#1B4332"]}, {"name": "volcano", "type": "sequential", "cb": false, "source": "Nature-inspired: lava flow", "cols": ["#03071E", "#370617", "#9D0208", "#E85D04", "#FAA307", "#FFEA00"]}, {"name": "berry", "type": "sequential", "cb": false, "source": "Nature-inspired: wild berries", "cols": ["#FEEAFA", "#E0B1CB", "#BE95C4", "#9F86C0", "#5E548E", "#231942"]}, {"name": "scrna_clusters", "type": "qualitative", "cb": false, "source": "Single-cell clusters, 32 distinct colours for UMAP/t-SNE", "cols": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#332288", "#88CCEE", "#44AA99", "#117733", "#999933", "#DDCC77", "#CC6677", "#882255", "#AA4499", "#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB", "#EE7733", "#0077BB", "#33BBEE", "#EE3377", "#CC3311", "#009988", "#5E548E", "#BC4749", "#606C38"]}, {"name": "spatial_domains", "type": "qualitative", "cb": false, "source": "Spatial transcriptomics domains / niches", "cols": ["#3A86FF", "#FF006E", "#06D6A0", "#FFBE0B", "#8338EC", "#FB5607", "#118AB2", "#EF476F", "#FFD166", "#073B4C", "#2A9D8F", "#E76F51", "#9F86C0", "#606C38", "#BC4749"]}, {"name": "microbiome", "type": "qualitative", "cb": false, "source": "Microbiome taxa stacked bars", "cols": ["#1B4332", "#2D6A4F", "#40916C", "#74C69D", "#B7E4C7", "#F4A261", "#E76F51", "#264653", "#2A9D8F", "#E9C46A", "#BC4749", "#6A994E", "#386641", "#DDA15E", "#606C38"]}, {"name": "pathways", "type": "qualitative", "cb": true, "source": "Pathway / gene-set categories, colourblind-checked", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#332288", "#117733"]}, {"name": "chromosomes", "type": "qualitative", "cb": false, "source": "Human chromosomes 1-22, X, Y", "cols": ["#8DD3C7", "#FFFFB3", "#BEBADA", "#FB8072", "#80B1D3", "#FDB462", "#B3DE69", "#FCCDE5", "#D9D9D9", "#BC80BD", "#CCEBC5", "#FFED6F", "#E41A1C", "#377EB8", "#4DAF4A", "#984EA3", "#FF7F00", "#A65628", "#F781BF", "#999999", "#66C2A5", "#FC8D62", "#8DA0CB", "#E78AC3"]}, {"name": "dna_bases", "type": "qualitative", "cb": true, "source": "DNA bases A/C/G/T, colourblind-checked", "cols": ["#009E73", "#0072B2", "#E69F00", "#D55E00"]}, {"name": "rna_bases", "type": "qualitative", "cb": true, "source": "RNA bases A/C/G/U, colourblind-checked", "cols": ["#009E73", "#0072B2", "#E69F00", "#CC79A7"]}, {"name": "mutation_classes", "type": "qualitative", "cb": false, "source": "Six SNV substitution classes (COSMIC-style)", "cols": ["#03BDEE", "#010101", "#E32926", "#CAC9C9", "#A1CF64", "#EBC6C4"]}, {"name": "cell_cycle", "type": "qualitative", "cb": true, "source": "Cell cycle phases G1/S/G2M", "cols": ["#0072B2", "#E69F00", "#CC79A7"]}, {"name": "volcano_groups", "type": "qualitative", "cb": true, "source": "Differential expression: up / down / not significant", "cols": ["#D55E00", "#0072B2", "#BDBDBD"]}, {"name": "copy_number", "type": "qualitative", "cb": true, "source": "Copy-number states", "cols": ["#0072B2", "#F7F7F7", "#E69F00", "#D55E00"]}, {"name": "qc_status", "type": "qualitative", "cb": true, "source": "QC pass / warn / fail without red-green confusion", "cols": ["#009E73", "#E69F00", "#D55E00"]}, {"name": "expression", "type": "diverging", "cb": true, "source": "Gene expression z-scores, blue-white-red", "cols": ["#2166AC", "#92C5DE", "#F7F7F7", "#F4A582", "#B2182B"]}, {"name": "methylation", "type": "sequential", "cb": true, "source": "DNA methylation beta values 0-1", "cols": ["#F7FBFF", "#C6DBEF", "#6BAED6", "#2171B5", "#08306B"]}, {"name": "pseudotime", "type": "sequential", "cb": true, "source": "Single-cell pseudotime / trajectory", "cols": ["#440154", "#414487", "#2A788E", "#22A884", "#7AD151", "#FDE725"]}, {"name": "tol_light", "type": "qualitative", "cb": true, "source": "Paul Tol light scheme", "cols": ["#77AADD", "#EE8866", "#EEDD88", "#FFAABB", "#99DDFF", "#44BB99", "#BBCC33", "#AAAA00", "#DDDDDD"]}, {"name": "tol_high_contrast", "type": "qualitative", "cb": true, "source": "Paul Tol high-contrast scheme", "cols": ["#004488", "#DDAA33", "#BB5566", "#000000"]}, {"name": "tol_medium_contrast", "type": "qualitative", "cb": true, "source": "Paul Tol medium-contrast scheme", "cols": ["#6699CC", "#004488", "#EECC66", "#994455", "#997700", "#EE99AA"]}, {"name": "wong", "type": "qualitative", "cb": true, "source": "Wong, Nature Methods 2011 (8-colour)", "cols": ["#000000", "#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7"]}, {"name": "ibm", "type": "qualitative", "cb": true, "source": "IBM Design colourblind-safe palette", "cols": ["#648FFF", "#785EF0", "#DC267F", "#FE6100", "#FFB000"]}, {"name": "blue_yellow", "type": "qualitative", "cb": true, "source": "Safest pairing for tritanopia", "cols": ["#0072B2", "#F0E442"]}, {"name": "magenta_teal", "type": "qualitative", "cb": true, "source": "Two-group pairing avoiding red/green", "cols": ["#CC79A7", "#009E73"]}, {"name": "cividis_diverging", "type": "diverging", "cb": true, "source": "Blue-yellow diverging, CVD-safe", "cols": ["#00224E", "#3E4C7A", "#7A7B78", "#C8B568", "#FDE724"]}, {"name": "brown_blue", "type": "diverging", "cb": true, "source": "ColorBrewer BrBG, print/CVD friendly", "cols": ["#543005", "#BF812D", "#F6E8C3", "#80CDC1", "#003C30"]}, {"name": "greys_seq", "type": "sequential", "cb": true, "source": "Sequential greys for print", "cols": ["#F7F7F7", "#CCCCCC", "#969696", "#636363", "#252525"]}, {"name": "nature_methods", "type": "qualitative", "cb": true, "source": "Nature Methods style, Wong-based", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#000000"]}, {"name": "cell_reports", "type": "qualitative", "cb": true, "source": "Cell Reports style", "cols": ["#0072B2", "#009E73", "#E69F00", "#CC79A7", "#332288", "#88CCEE", "#000000"]}, {"name": "immunity", "type": "qualitative", "cb": false, "source": "Immunity (Cell Press) style", "cols": ["#C1272D", "#2E6EA6", "#4D7C0F", "#E69F00", "#7A1FA2", "#009E73", "#666666"]}, {"name": "genome_biology", "type": "qualitative", "cb": true, "source": "Genome Biology style", "cols": ["#332288", "#117733", "#DDCC77", "#CC6677", "#88CCEE", "#882255", "#44AA99"]}, {"name": "nucleic_acids_research", "type": "qualitative", "cb": true, "source": "NAR style, colourblind-checked", "cols": ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#56B4E9", "#CC79A7"]}, {"name": "bioinformatics_journal", "type": "qualitative", "cb": true, "source": "Bioinformatics (OUP) style", "cols": ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB"]}, {"name": "monsoon", "type": "qualitative", "cb": false, "source": "Monsoon skies and wet earth", "cols": ["#2E5E6E", "#5B8C5A", "#A8C3A0", "#E9E4D8", "#7A6C5D", "#3B3B3B"]}, {"name": "sakura_night", "type": "qualitative", "cb": false, "source": "Cherry blossom at dusk", "cols": ["#2B2D5C", "#7A4E7E", "#C97B9A", "#F2C6D8", "#F7E8EE", "#4A4E69"]}, {"name": "pine_forest", "type": "qualitative", "cb": false, "source": "Conifer forest tones", "cols": ["#1B4332", "#2D6A4F", "#40916C", "#74C69D", "#B7E4C7", "#5C4033"]}, {"name": "coral_sunset", "type": "sequential", "cb": false, "source": "Coral to deep-sea gradient", "cols": ["#FFF3E0", "#FFCC80", "#FF8A65", "#E64A19", "#6D1B4E"]}, {"name": "arctic", "type": "sequential", "cb": true, "source": "Arctic ice gradient", "cols": ["#F7FBFF", "#C6DBEF", "#6BAED6", "#2171B5", "#08306B"]}, {"name": "desert_rose", "type": "qualitative", "cb": false, "source": "Desert rose mineral tones", "cols": ["#8D5A5A", "#C08A7E", "#E3B7A0", "#F2E3D5", "#7A6C5D", "#4E3B31"]}, {"name": "meadow_spring", "type": "qualitative", "cb": false, "source": "Spring meadow flowers", "cols": ["#7FB069", "#E8C547", "#DB5461", "#686963", "#F2E8CF", "#3D348B"]}, {"name": "volcanic_ash", "type": "sequential", "cb": true, "source": "Ash to lava gradient", "cols": ["#F5F5F5", "#BDBDBD", "#757575", "#424242", "#B71C1C"]}, {"name": "kelp_forest", "type": "qualitative", "cb": false, "source": "Kelp forest greens and browns", "cols": ["#264653", "#2A9D8F", "#8AB17D", "#E9C46A", "#B5651D", "#606C38"]}, {"name": "himalaya", "type": "qualitative", "cb": false, "source": "Himalayan prayer-flag inspired", "cols": ["#2E5EAA", "#F2F2F2", "#C1272D", "#2E7D32", "#F2C500", "#5B4A8A"]}, {"name": "provence", "type": "qualitative", "cb": false, "source": "Provence lavender and stone", "cols": ["#6C5B7B", "#A2678A", "#D8B4C8", "#F2E6EF", "#8A9A5B", "#C9A227"]}, {"name": "nordic_light", "type": "qualitative", "cb": false, "source": "Nordic winter light", "cols": ["#3E5C76", "#748CAB", "#D9E2EC", "#F0EBD8", "#B08968", "#1D2D44"]}, {"name": "immune_cells", "type": "qualitative", "cb": false, "source": "Immune cell types", "cols": ["#C1272D", "#E69F00", "#0072B2", "#009E73", "#7A1FA2", "#CC79A7", "#56B4E9", "#666666"]}, {"name": "brain_regions", "type": "qualitative", "cb": false, "source": "Brain region categories", "cols": ["#5E3C99", "#B2ABD2", "#E66101", "#FDB863", "#2C7BB6", "#ABD9E9", "#1A9641", "#A6D96A"]}, {"name": "tumor_microenvironment", "type": "qualitative", "cb": false, "source": "Tumour microenvironment compartments", "cols": ["#8E0152", "#C51B8A", "#F768A1", "#FBB4B9", "#2C7FB8", "#7FCDBB", "#41B6C4", "#253494"]}, {"name": "antibiotic_resistance", "type": "sequential", "cb": false, "source": "Resistance level gradient", "cols": ["#F7FCF0", "#CCEBC5", "#7BCCC4", "#2B8CBE", "#084081"]}, {"name": "drug_response", "type": "diverging", "cb": true, "source": "Drug response, blue-orange diverging", "cols": ["#2166AC", "#92C5DE", "#F7F7F7", "#FDB863", "#B2182B"]}, {"name": "phylogeny", "type": "qualitative", "cb": false, "source": "Phylogenetic clades", "cols": ["#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E", "#E6AB02", "#A6761D", "#666666"]}, {"name": "chromosome_arms", "type": "qualitative", "cb": false, "source": "Chromosome p/q arm categories", "cols": ["#332288", "#88CCEE", "#44AA99", "#117733", "#999933", "#DDCC77", "#CC6677", "#882255", "#AA4499", "#661100"]}, {"name": "proteomics", "type": "sequential", "cb": true, "source": "Protein abundance gradient", "cols": ["#FFF7FB", "#ECE7F2", "#A6BDDB", "#2B8CBE", "#045A8D"]}, {"name": "metabolomics", "type": "qualitative", "cb": false, "source": "Metabolite classes", "cols": ["#8DD3C7", "#FFFFB3", "#BEBADA", "#FB8072", "#80B1D3", "#FDB462", "#B3DE69", "#FCCDE5"]}, {"name": "crispr_screen", "type": "diverging", "cb": true, "source": "CRISPR screen enrichment/depletion", "cols": ["#762A83", "#AF8DC3", "#F7F7F7", "#7FBF7B", "#1B7837"]}, {"name": "spatial_niches", "type": "qualitative", "cb": false, "source": "Spatial niches", "cols": ["#E41A1C", "#377EB8", "#4DAF4A", "#984EA3", "#FF7F00", "#A65628", "#F781BF", "#999999"]}, {"name": "developmental_stages", "type": "sequential", "cb": true, "source": "Developmental stage gradient", "cols": ["#FEEDDE", "#FDBE85", "#FD8D3C", "#E6550D", "#A63603"]}, {"name": "brewer_dark2", "type": "qualitative", "cb": false, "source": "ColorBrewer Dark2", "cols": ["#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E", "#E6AB02", "#A6761D", "#666666"]}, {"name": "brewer_paired", "type": "qualitative", "cb": false, "source": "ColorBrewer Paired (10 of 12)", "cols": ["#A6CEE3", "#1F78B4", "#B2DF8A", "#33A02C", "#FB9A99", "#E31A1C", "#FDBF6F", "#FF7F00", "#CAB2D6", "#6A3D9A"]}, {"name": "brewer_set2", "type": "qualitative", "cb": false, "source": "ColorBrewer Set2", "cols": ["#66C2A5", "#FC8D62", "#8DA0CB", "#E78AC3", "#A6D854", "#FFD92F", "#E5C494", "#B3B3B3"]}, {"name": "okabe_ito_10", "type": "qualitative", "cb": true, "source": "Okabe-Ito extended to 10 groups", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#332288", "#88CCEE", "#000000"]}, {"name": "tol_muted_10", "type": "qualitative", "cb": true, "source": "Tol muted plus grey, 10 groups", "cols": ["#332288", "#88CCEE", "#44AA99", "#117733", "#999933", "#DDCC77", "#CC6677", "#882255", "#AA4499", "#BBBBBB"]}, {"name": "cb10_blue_orange", "type": "qualitative", "cb": true, "source": "10-group blue-orange family, CVD-checked", "cols": ["#08306B", "#2171B5", "#6BAED6", "#BDD7E7", "#E69F00", "#D55E00", "#CC79A7", "#009E73", "#F0E442", "#000000"]}, {"name": "ylgnbu", "type": "sequential", "cb": true, "source": "ColorBrewer YlGnBu", "cols": ["#FFFFD9", "#EDF8B1", "#C7E9B4", "#7FCDBB", "#41B6C4", "#1D91C0", "#225EA8", "#0C2C84"]}, {"name": "pubugn", "type": "sequential", "cb": true, "source": "ColorBrewer PuBuGn", "cols": ["#FFF7FB", "#ECE2F0", "#D0D1E6", "#A6BDDB", "#67A9CF", "#3690C0", "#02818A", "#016450"]}, {"name": "orrd", "type": "sequential", "cb": true, "source": "ColorBrewer OrRd", "cols": ["#FFF7EC", "#FEE8C8", "#FDD49E", "#FDBB84", "#FC8D59", "#EF6548", "#D7301F", "#99000D"]}, {"name": "ylorbr", "type": "sequential", "cb": true, "source": "ColorBrewer YlOrBr", "cols": ["#FFFFE5", "#FFF7BC", "#FEE391", "#FEC44F", "#FE9929", "#EC7014", "#CC4C02", "#8C2D04"]}, {"name": "rdpu", "type": "sequential", "cb": true, "source": "ColorBrewer RdPu", "cols": ["#FFF7F3", "#FDE0DD", "#FCC5C0", "#FA9FB5", "#F768A1", "#DD3497", "#AE017E", "#7A0177"]}, {"name": "bupu", "type": "sequential", "cb": true, "source": "ColorBrewer BuPu", "cols": ["#F7FCFD", "#E0ECF4", "#BFD3E6", "#9EBCDA", "#8C96C6", "#8C6BB1", "#88419D", "#4D004B"]}, {"name": "gnbu", "type": "sequential", "cb": true, "source": "ColorBrewer GnBu", "cols": ["#F7FCF0", "#E0F3DB", "#CCEBC5", "#A8DDB5", "#7BCCC4", "#4EB3D3", "#2B8CBE", "#08589E"]}, {"name": "ylgn", "type": "sequential", "cb": true, "source": "ColorBrewer YlGn", "cols": ["#FFFFE5", "#F7FCB9", "#D9F0A3", "#ADDD8E", "#78C679", "#41AB5D", "#238443", "#005A32"]}, {"name": "puor", "type": "diverging", "cb": true, "source": "ColorBrewer PuOr", "cols": ["#7F3B08", "#B35806", "#E08214", "#FDB863", "#FEE0B6", "#F7F7F7", "#D8DAEB", "#B2ABD2", "#8073AC", "#542788"]}, {"name": "rdylbu", "type": "diverging", "cb": true, "source": "ColorBrewer RdYlBu", "cols": ["#A50026", "#D73027", "#F46D43", "#FDAE61", "#FEE090", "#FFFFBF", "#E0F3F8", "#ABD9E9", "#74ADD1", "#4575B4"]}, {"name": "spectral_cb", "type": "diverging", "cb": true, "source": "ColorBrewer Spectral (10)", "cols": ["#9E0142", "#D53E4F", "#F46D43", "#FDAE61", "#FEE08B", "#E6F598", "#ABDDA4", "#66C2A5", "#3288BD", "#5E4FA2"]}, {"name": "piyg", "type": "diverging", "cb": false, "source": "ColorBrewer PiYG (pink-green, not CVD-safe)", "cols": ["#8E0152", "#C51B8A", "#DE77AE", "#F1B6DA", "#FDE0EF", "#F7F7F7", "#E6F5D0", "#B8E186", "#7FBC41", "#4D9221"]}, {"name": "prgn", "type": "diverging", "cb": false, "source": "ColorBrewer PRGn (purple-green)", "cols": ["#40004B", "#762A83", "#9970AB", "#C2A5CF", "#E7D4E8", "#F7F7F7", "#D9F0D3", "#A6DBA0", "#5AAE61", "#1B7837"]}, {"name": "rdbu", "type": "diverging", "cb": true, "source": "ColorBrewer RdBu", "cols": ["#67001F", "#B2182B", "#D6604D", "#F4A582", "#FDDBC7", "#F7F7F7", "#D1E5F0", "#92C5DE", "#4393C3", "#2166AC"]}, {"name": "nature_genetics", "type": "qualitative", "cb": true, "source": "Nature Genetics style", "cols": ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#56B4E9", "#CC79A7", "#332288", "#000000"]}, {"name": "nature_medicine", "type": "qualitative", "cb": true, "source": "Nature Medicine style", "cols": ["#332288", "#117733", "#DDCC77", "#CC6677", "#88CCEE", "#882255", "#44AA99", "#999933"]}, {"name": "science_advances", "type": "qualitative", "cb": true, "source": "Science Advances style", "cols": ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB", "#000000"]}, {"name": "lancet_oncology", "type": "qualitative", "cb": false, "source": "Lancet Oncology style", "cols": ["#C1272D", "#2E6EA6", "#E69F00", "#4D7C0F", "#7A1FA2", "#009E73", "#8D6E63", "#37474F"]}, {"name": "jama_oncology", "type": "qualitative", "cb": true, "source": "JAMA Oncology style", "cols": ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#000000"]}, {"name": "rainforest_10", "type": "qualitative", "cb": false, "source": "Rainforest canopy, 10 groups", "cols": ["#1B4332", "#2D6A4F", "#40916C", "#74C69D", "#B7E4C7", "#E9C46A", "#F4A261", "#E76F51", "#264653", "#606C38"]}, {"name": "coral_reef_10", "type": "qualitative", "cb": false, "source": "Coral reef, 10 groups", "cols": ["#FF6B6B", "#FFA07A", "#FFD93D", "#6BCB77", "#4D96FF", "#9B5DE5", "#F15BB5", "#00BBF9", "#00F5D4", "#FEE440"]}, {"name": "autumn_10", "type": "qualitative", "cb": false, "source": "Autumn leaves, 10 groups", "cols": ["#6D1B00", "#9C3808", "#C75109", "#E07B39", "#E9A13B", "#D9B44A", "#A3A380", "#6B7F59", "#4E5D4A", "#3B2F2F"]}, {"name": "ocean_10", "type": "sequential", "cb": true, "source": "Ocean depths, 10-step gradient", "cols": ["#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B", "#041F45"]}, {"name": "sunset_10", "type": "sequential", "cb": false, "source": "Sunset, 10-step gradient", "cols": ["#FFF7BC", "#FEE391", "#FEC44F", "#FE9929", "#EC7014", "#CC4C02", "#993404", "#662506", "#4D1A4D", "#2B2D5C"]}, {"name": "wildflowers", "type": "qualitative", "cb": false, "source": "Wildflower meadow, 10 groups", "cols": ["#E63946", "#F1FA8C", "#A8DADC", "#457B9D", "#F4A261", "#E76F51", "#2A9D8F", "#E9C46A", "#9B5DE5", "#6A994E"]}, {"name": "gemstones", "type": "qualitative", "cb": false, "source": "Gemstones, 10 groups", "cols": ["#9B2226", "#005F73", "#0A9396", "#94D2BD", "#EE9B00", "#CA6702", "#BB3E03", "#AE2012", "#5E548E", "#231942"]}, {"name": "spices", "type": "qualitative", "cb": false, "source": "Spice market, 10 groups", "cols": ["#9C3808", "#C75109", "#E07B39", "#D9A441", "#A3A380", "#6B7F59", "#7F4F24", "#936639", "#B08968", "#3B2F2F"]}, {"name": "glacier_10", "type": "sequential", "cb": true, "source": "Glacier, 10-step gradient", "cols": ["#FFFFFF", "#EDF8FB", "#DCEEF5", "#BFDCEB", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B"]}, {"name": "aurora_10", "type": "sequential", "cb": false, "source": "Aurora borealis, 10-step gradient", "cols": ["#0B132B", "#1C2541", "#3A506B", "#5BC0BE", "#6FFFE9", "#A7F3D0", "#C1F7C5", "#F9F871", "#FFC6FF", "#BDB2FF"]}, {"name": "berry_10", "type": "qualitative", "cb": false, "source": "Berries, 10 groups", "cols": ["#590D22", "#800F2F", "#A4133C", "#C9184A", "#FF4D6D", "#FF758F", "#FF8FA3", "#FFB3C1", "#FFCCD5", "#FFF0F3"]}, {"name": "cell_types_10", "type": "qualitative", "cb": false, "source": "10 cell types, CVD-checked", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#332288", "#88CCEE", "#44AA99", "#000000"]}, {"name": "tissues_10", "type": "qualitative", "cb": false, "source": "10 tissues (GTEx-inspired)", "cols": ["#E41A1C", "#377EB8", "#4DAF4A", "#984EA3", "#FF7F00", "#FFFF33", "#A65628", "#F781BF", "#999999", "#66C2A5"]}, {"name": "pathways_10", "type": "qualitative", "cb": true, "source": "10 pathways, CVD-checked", "cols": ["#332288", "#88CCEE", "#44AA99", "#117733", "#999933", "#DDCC77", "#CC6677", "#882255", "#AA4499", "#661100"]}, {"name": "cancer_types", "type": "qualitative", "cb": false, "source": "Cancer types, 10 groups", "cols": ["#8E0152", "#C51B8A", "#DE77AE", "#F1B6DA", "#2C7FB8", "#41B6C4", "#A1DAB4", "#FFFFCC", "#F03B20", "#BD0026"]}, {"name": "microbiome_10", "type": "qualitative", "cb": false, "source": "Microbiome phyla, 10 groups", "cols": ["#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E", "#E6AB02", "#A6761D", "#666666", "#8DD3C7", "#FB8072"]}, {"name": "expression_10", "type": "diverging", "cb": true, "source": "Expression diverging, 10 steps", "cols": ["#313695", "#4575B4", "#74ADD1", "#ABD9E9", "#E0F3F8", "#FFFFBF", "#FEE090", "#FDAE61", "#F46D43", "#D73027"]}, {"name": "methylation_10", "type": "sequential", "cb": true, "source": "Methylation beta, 10 steps", "cols": ["#F7FBFF", "#DEEBF7", "#C6DBEF", "#9ECAE1", "#6BAED6", "#4292C6", "#2171B5", "#08519C", "#08306B", "#041F45"]}, {"name": "survival_groups", "type": "qualitative", "cb": true, "source": "Survival strata, CVD-checked", "cols": ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#000000"]}, {"name": "batch_effect", "type": "qualitative", "cb": false, "source": "Batch / sequencing run, 10 groups", "cols": ["#8DD3C7", "#FFFFB3", "#BEBADA", "#FB8072", "#80B1D3", "#FDB462", "#B3DE69", "#FCCDE5", "#D9D9D9", "#BC80BD"]}, {"name": "donors_10", "type": "qualitative", "cb": false, "source": "10 donors, CVD-checked", "cols": ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#BBBBBB", "#004488", "#DDAA33", "#BB5566"]}, {"name": "treatment_arms", "type": "qualitative", "cb": true, "source": "Treatment arms, CVD-checked", "cols": ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#000000", "#BBBBBB"]}];
+const JOURNAL=["nature", "science", "cell", "lancet", "nejm", "jama", "bmj", "pnas", "plos", "elife", "nature_methods", "cell_reports", "immunity", "genome_biology", "nucleic_acids_research", "bioinformatics_journal", "nature_genetics", "nature_medicine", "science_advances", "lancet_oncology", "jama_oncology"];
+const NATURE=["coral_reef", "rainforest", "autumn_leaves", "cherry_blossom", "lavender_field", "alpine_meadow", "savanna", "tide_pool", "butterfly", "peacock", "botanical", "fungi", "honeybee", "earth_tones", "ocean_depths", "glacier", "aurora", "sunset", "desert_dunes", "forest_mist", "volcano", "berry", "monsoon", "sakura_night", "pine_forest", "coral_sunset", "arctic", "desert_rose", "meadow_spring", "volcanic_ash", "kelp_forest", "himalaya", "provence", "nordic_light", "rainforest_10", "coral_reef_10", "autumn_10", "ocean_10", "sunset_10", "wildflowers", "gemstones", "spices", "glacier_10", "aurora_10", "berry_10"];
+const BIO=["scrna_clusters", "spatial_domains", "microbiome", "pathways", "chromosomes", "dna_bases", "rna_bases", "mutation_classes", "cell_cycle", "volcano_groups", "copy_number", "qc_status", "expression", "methylation", "pseudotime", "immune_cells", "brain_regions", "tumor_microenvironment", "antibiotic_resistance", "drug_response", "phylogeny", "chromosome_arms", "proteomics", "metabolomics", "crispr_screen", "spatial_niches", "developmental_stages", "cell_types_10", "tissues_10", "pathways_10", "cancer_types", "microbiome_10", "expression_10", "methylation_10", "survival_groups", "batch_effect", "donors_10", "treatment_arms"];
+let selected=PALS.find(p=>p.name==="nature")||PALS[0];
+let seed=7; function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+function cols(n){let c=selected.cols;let out=[];for(let i=0;i<n;i++)out.push(c[i%c.length]);return out}
+function cont(t){ // interpolate selected or viridis-ish
+ let c=selected.cols;
+ let x=t*(c.length-1),i=Math.min(Math.floor(x),c.length-2),f=x-i;
+ let a=[1,3,5].map(k=>parseInt(c[i].substr(k,2),16)),b=[1,3,5].map(k=>parseInt(c[i+1].substr(k,2),16));
+ return "rgb("+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")+")";}
+const CVD={deuteranopia:[[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]],
+protanopia:[[0.152286,1.052583,-0.204868],[0.114503,0.786281,0.099216],[-0.003882,-0.048116,1.051998]],
+tritanopia:[[1.255528,-0.076749,-0.178779],[-0.078411,0.930809,0.147602],[0.004733,0.691367,0.303900]]};
+function sim(hex,type){let rgb=[1,3,5].map(k=>parseInt(hex.substr(k,2),16)/255);
+ if(type==="greyscale"){let g=0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2];return `rgb(${g*255},${g*255},${g*255})`}
+ let lin=rgb.map(v=>Math.pow(v,2.2)),M=CVD[type];
+ let out=M.map(row=>Math.pow(Math.min(Math.max(row[0]*lin[0]+row[1]*lin[1]+row[2]*lin[2],0),1),1/2.2));
+ return `rgb(${out.map(v=>Math.round(v*255)).join(",")})`;}
+function svg(inner){return `<svg viewBox="0 0 320 220" width="100%">${inner}</svg>`}
+function axes(){return `<line x1="35" y1="10" x2="35" y2="195" stroke="#333"/><line x1="35" y1="195" x2="310" y2="195" stroke="#333"/>`}
+function plotBox(violin){seed=11;let c=cols(8),s=axes();
+ for(let g=0;g<8;g++){let x=48+g*33,med=150-g*13;
+  if(violin){s+=`<path d="M${x} ${med-42} Q${x+15} ${med} ${x} ${med+42} Q${x-15} ${med} ${x} ${med-42}" fill="${c[g]}" opacity="0.85"/>`}
+  s+=`<rect x="${x-11}" y="${med-24}" width="22" height="48" fill="${violin?'white':c[g]}" stroke="#333"/><line x1="${x-11}" y1="${med}" x2="${x+11}" y2="${med}" stroke="#333"/><line x1="${x}" y1="${med-40}" x2="${x}" y2="${med+40}" stroke="#333"/>`}
+ return svg(s)}
+function plotComposition(){seed=3;let c=cols(8),s=axes();
+ for(let sm=0;sm<6;sm++){let x=55+sm*42,y=195,ps=[];let tot=0;
+  for(let g=0;g<8;g++){let v=0.4+rnd();ps.push(v);tot+=v}
+  ps.forEach((v,g)=>{let h=v/tot*175;s+=`<rect x="${x}" y="${y-h}" width="30" height="${h}" fill="${c[g]}"/>`;y-=h})}
+ return svg(s)}
+function plotLines(km){seed=5;let c=cols(6),s=axes();
+ for(let g=0;g<6;g++){let pts=[],y=km?25:170-g*8;
+  for(let t=0;t<=10;t++){pts.push(`${40+t*26},${y}`);y+=km?(4+g*2.2+rnd()*3):(-6-g*1.4+(rnd()-0.5)*16)}
+  s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${c[g]}" stroke-width="2.5"/>`}
+ return svg(s)}
+function plotScatter(clusters,ellipse){seed=9;let c=cols(clusters),s=axes();
+ for(let g=0;g<clusters;g++){let cx=60+rnd()*230,cy=35+rnd()*140;
+  if(ellipse)s+=`<ellipse cx="${cx}" cy="${cy}" rx="34" ry="24" fill="none" stroke="${c[g]}"/>`;
+  for(let i=0;i<26;i++)s+=`<circle cx="${cx+(rnd()-0.5)*52}" cy="${cy+(rnd()-0.5)*38}" r="2.6" fill="${c[g]}" opacity="0.85"/>`}
+ return svg(s)}
+function plotVolcano(ma){seed=13;let c=cols(8),s=axes();
+ for(let i=0;i<420;i++){let fc=(rnd()-0.5)*7,p=Math.pow(rnd(),1.6);
+  let x=ma?45+Math.pow(rnd(),1.4)*255:172+fc*36,y=190-p*165;
+  let up=selected.type==="qualitative"?c[5%c.length]:c[c.length-1],
+     down=selected.type==="qualitative"?c[0]:c[0];
+  let col=ma?(Math.abs(fc)>1.6?c[1]:"#BDBDBD"):(p>0.72&&fc>1?up:p>0.72&&fc<-1?down:"#BDBDBD");
+  s+=`<circle cx="${x}" cy="${y}" r="2.2" fill="${col}" opacity="0.8"/>`}
+ s+=`<line x1="136" y1="10" x2="136" y2="195" stroke="#999" stroke-dasharray="4"/><line x1="208" y1="10" x2="208" y2="195" stroke="#999" stroke-dasharray="4"/>`;
+ return svg(s)}
+function plotHeat(){seed=17;let s="";
+ for(let y=0;y<14;y++)for(let x=0;x<20;x++){let v=0.5+0.32*Math.sin(x/2.6)+0.28*Math.cos(y/1.9)+(rnd()-0.5)*0.25;
+  s+=`<rect x="${38+x*13.4}" y="${12+y*13}" width="12.6" height="12.2" fill="${cont(Math.min(Math.max(v,0),1))}"/>`}
+ return svg(s)}
+function plotDot(enrich){seed=19;let s=axes();
+ if(enrich){for(let i=0;i<10;i++){let x=70+i*23+rnd()*10,y=180-i*17;
+   s+=`<circle cx="${x}" cy="${y}" r="${5+rnd()*8}" fill="${cont(i/9)}" opacity="0.9"/><text x="38" y="${y+4}" font-size="10">P${i+1}</text>`}}
+ else{for(let y=0;y<8;y++)for(let x=0;x<10;x++){let v=rnd();
+   s+=`<circle cx="${55+x*27}" cy="${28+y*23}" r="${2+v*8}" fill="${cont(v)}"/>`}}
+ return svg(s)}
+function plotForest(){seed=23;let c=cols(8),s=`<line x1="160" y1="10" x2="160" y2="200" stroke="#999" stroke-dasharray="4"/>`;
+ for(let i=0;i<8;i++){let y=28+i*23,x=120+rnd()*110;
+  s+=`<line x1="${x-42}" y1="${y}" x2="${x+42}" y2="${y}" stroke="${c[0]}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${c[1]}"/><text x="18" y="${y+4}" font-size="11">Study ${i+1}</text>`}
+ return svg(s)}
+function plotManhattan(){seed=29;let c=cols(12),s=axes();
+ for(let chr=0;chr<12;chr++)for(let i=0;i<55;i++){let y=190-Math.pow(rnd(),2.4)*165;
+  s+=`<circle cx="${40+chr*22.5+rnd()*19}" cy="${y}" r="2" fill="${c[chr]}"/>`}
+ s+=`<line x1="35" y1="42" x2="310" y2="42" stroke="${cols(2)[1]}" stroke-dasharray="5"/>`;return svg(s)}
+function plotROC(){let c=cols(4),s=axes()+`<line x1="35" y1="195" x2="310" y2="15" stroke="#bbb" stroke-dasharray="4"/>`;
+ for(let g=0;g<4;g++){let pts=[];for(let t=0;t<=20;t++){let x=t/20;pts.push(`${35+x*275},${195-Math.pow(x,1/(1.6+g*0.55))*180}`)}
+  s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${c[g]}" stroke-width="2.5"/>`}
+ return svg(s)}
+function plotLollipop(){seed=31;let c=cols(8),s=`<line x1="160" y1="10" x2="160" y2="205" stroke="#999"/>`;
+ for(let i=0;i<10;i++){let y=24+i*19,x=160+(rnd()-0.42)*230;
+  s+=`<line x1="160" y1="${y}" x2="${x}" y2="${y}" stroke="${c[0]}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="5.5" fill="${c[1]}"/><text x="14" y="${y+4}" font-size="11">Gene${i+1}</text>`}
+ return svg(s)}
+function plotBeeswarm(){seed=37;let c=cols(8),s=axes();
+ for(let g=0;g<8;g++)for(let i=0;i<26;i++){let x=48+g*33+(rnd()-0.5)*24,y=165-g*13+(rnd()-0.5)*62;
+  s+=`<circle cx="${x}" cy="${y}" r="2.7" fill="${c[g]}" opacity="0.85"/>`}
+ return svg(s)}
+function plotSlope(){seed=41;let c=cols(8),s=axes();
+ for(let g=0;g<8;g++){let y1=60+rnd()*110,y2=y1-18-rnd()*45;
+  s+=`<line x1="90" y1="${y1}" x2="260" y2="${y2}" stroke="${c[g]}" stroke-width="2.2"/><circle cx="90" cy="${y1}" r="4.5" fill="${c[g]}"/><circle cx="260" cy="${y2}" r="4.5" fill="${c[g]}"/>`}
+ s+=`<text x="70" y="212" font-size="12">Before</text><text x="245" y="212" font-size="12">After</text>`;return svg(s)}
+function plotTrack(){seed=43;let c=cols(8),pts="35,195 ";
+ for(let x=0;x<=60;x++){let y=120-Math.sin(x/7)*52-rnd()*26;pts+=`${35+x*4.6},${Math.max(y,18)} `}
+ pts+="311,195";return svg(axes()+`<polygon points="${pts}" fill="${c[0]}" opacity="0.75"/>`)}
+
+function ribbon(x1,y1a,y1b,x2,y2a,y2b,fill,op){
+ let mx=(x1+x2)/2;
+ return `<path d="M${x1} ${y1a} C${mx} ${y1a},${mx} ${y2a},${x2} ${y2a} L${x2} ${y2b} C${mx} ${y2b},${mx} ${y1b},${x1} ${y1b} Z" fill="${fill}" opacity="${op}"/>`;}
+function plotAlluvial(){seed=53;let c=cols(5),s="";
+ let stages=[70,160,250],flows=[[0,1,18],[0,2,10],[1,0,12],[1,2,16],[2,3,14],[2,1,9],[3,4,15],[4,3,11],[3,0,7],[4,2,8]];
+ // node blocks per stage, 5 groups each
+ let nodeY=stages.map(()=>{let ys=[],y=18;for(let g=0;g<5;g++){ys.push([y,y+30]);y+=36}return ys});
+ // flows between stage0->1 and 1->2 with offsets
+ [0,1].forEach(st=>{let off1=[0,0,0,0,0],off2=[0,0,0,0,0];
+  flows.forEach(([a,b,w])=>{let h=w*1.15;
+   s+=ribbon(stages[st]+16,nodeY[st][a][0]+off1[a],nodeY[st][a][0]+off1[a]+h,
+             stages[st+1]-16,nodeY[st+1][b][0]+off2[b],nodeY[st+1][b][0]+off2[b]+h,c[a],0.55);
+   off1[a]+=h;off2[b]+=h;});});
+ stages.forEach((x,st)=>{for(let g=0;g<5;g++)
+  s+=`<rect x="${x-16}" y="${nodeY[st][g][0]}" width="32" height="30" fill="${c[g]}"/>`;
+  s+=`<text x="${x}" y="212" font-size="12" text-anchor="middle">${["Baseline","Treatment","Outcome"][st]}</text>`;});
+ return svg(s)}
+function plotSankey(){seed=59;let c=cols(6),s="";
+ let left=[[20,70],[85,130],[145,190]],right=[[15,55],[70,115],[130,165],[180,205]];
+ let links=[[0,0,34],[0,1,20],[1,1,26],[1,2,22],[2,2,18],[2,3,24],[0,2,10],[1,3,8]];
+ let lo=[0,0,0],ro=[0,0,0,0];
+ links.forEach(([a,b,w])=>{let h=w*0.95;
+  s+=ribbon(86,left[a][0]+lo[a],left[a][0]+lo[a]+h,234,right[b][0]+ro[b],right[b][0]+ro[b]+h,c[a],0.5);
+  lo[a]+=h;ro[b]+=h;});
+ left.forEach((n,i)=>{s+=`<rect x="62" y="${n[0]}" width="24" height="${n[1]-n[0]}" fill="${c[i]}"/><text x="58" y="${(n[0]+n[1])/2}" font-size="11" text-anchor="end">Source ${i+1}</text>`});
+ right.forEach((n,i)=>{s+=`<rect x="234" y="${n[0]}" width="24" height="${n[1]-n[0]}" fill="${c[i+2]}"/><text x="262" y="${(n[0]+n[1])/2}" font-size="11">Target ${i+1}</text>`});
+ return svg(s)}
+function plotVenn(){let c=cols(3);
+ return svg(`<circle cx="128" cy="92" r="66" fill="${c[0]}" opacity="0.55"/>
+ <circle cx="192" cy="92" r="66" fill="${c[1]}" opacity="0.55"/>
+ <circle cx="160" cy="140" r="66" fill="${c[2]}" opacity="0.55"/>
+ <text x="92" y="72" font-size="14" font-weight="bold">A</text>
+ <text x="218" y="72" font-size="14" font-weight="bold">B</text>
+ <text x="160" y="192" font-size="14" font-weight="bold" text-anchor="middle">C</text>
+ <text x="160" y="112" font-size="13" text-anchor="middle">128</text>
+ <text x="104" y="118" font-size="12">342</text>
+ <text x="202" y="118" font-size="12">287</text>
+ <text x="160" y="158" font-size="12" text-anchor="middle">96</text>`)}
+
+
+function plotUpset(){let c=cols(8),sets=["RNA-seq","ATAC-seq","ChIP-seq","Proteomics"];
+ let members=[[0,1],[0],[0,1,2],[1,2],[0,3],[2],[0,1,3],[3]];
+ let sizes=[412,356,238,194,167,121,98,76],s="";
+ members.forEach((m,i)=>{let x=78+i*30,h=sizes[i]/412*92;
+  s+=`<rect x="${x-10}" y="${118-h}" width="20" height="${h}" fill="${c[i]}"/>`;
+  s+=`<text x="${x}" y="${112-h}" font-size="9" text-anchor="middle">${sizes[i]}</text>`;
+  let ys=m.map(j=>140+j*20);
+  if(ys.length>1)s+=`<line x1="${x}" y1="${Math.min(...ys)}" x2="${x}" y2="${Math.max(...ys)}" stroke="${c[0]}" stroke-width="2.5"/>`;
+  sets.forEach((_,j)=>{s+=`<circle cx="${x}" cy="${140+j*20}" r="6" fill="${m.includes(j)?c[0]:'#D9D9D9'}"/>`});});
+ sets.forEach((name,j)=>{s+=`<text x="64" y="${144+j*20}" font-size="10" text-anchor="end">${name}</text>`});
+ s+=`<text x="78" y="214" font-size="10">Intersection size</text>`;
+ return svg(s)}
+function plotChord(){let c=cols(6),totals=[30,24,20,18,14,12],gap=0.06;
+ let spans=totals.map(v=>v/118*(2*Math.PI-6*gap)),starts=[];let a=0;
+ spans.forEach(sp=>{starts.push(a);a+=sp+gap});
+ let cx=160,cy=108,R=82,r=72,P=(ang,rad)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)];
+ let links=[[0,1,.30],[0,2,.22],[1,3,.24],[1,4,.18],[2,4,.20],[2,5,.16],[3,5,.20],[4,5,.18],[0,3,.16],[5,1,.14]];
+ let off=[.04,.04,.04,.04,.04,.04],s="";
+ links.forEach(([i,j,w])=>{let a1=starts[i]+off[i]*spans[i],a2=a1+w*spans[i];
+  let b1=starts[j]+off[j]*spans[j],b2=b1+w*spans[j];off[i]+=w+.02;off[j]+=w+.02;
+  let p1=P(a1,r),p2=P(a2,r),p3=P(b1,r),p4=P(b2,r);
+  s+=`<path d="M${p1} A${r} ${r} 0 0 1 ${p2} Q${cx} ${cy} ${p3} A${r} ${r} 0 0 1 ${p4} Q${cx} ${cy} ${p1} Z" fill="${c[i]}" opacity="0.55"/>`;});
+ spans.forEach((sp,i)=>{let p1=P(starts[i],R),p2=P(starts[i]+sp,R),p3=P(starts[i]+sp,r),p4=P(starts[i],r);
+  s+=`<path d="M${p1} A${R} ${R} 0 0 1 ${p2} L${p3} A${r} ${r} 0 0 0 ${p4} Z" fill="${c[i]}"/>`;
+  let mid=P(starts[i]+sp/2,R+13);
+  s+=`<text x="${mid[0]}" y="${mid[1]}" font-size="11" text-anchor="middle">G${i+1}</text>`;});
+ return svg(s)}
+
+const PLOTS=[["Boxplot",()=>plotBox(false)],["Violin plot",()=>plotBox(true)],
+["Stacked composition (microbiome)",plotComposition],["Time course",()=>plotLines(false)],
+["PCA",()=>plotScatter(6,true)],["UMAP clusters",()=>plotScatter(12,false)],
+["Volcano plot",()=>plotVolcano(false)],["MA plot",()=>plotVolcano(true)],
+["Heatmap",plotHeat],["Marker dot plot (scRNA-seq)",()=>plotDot(false)],
+["Pathway enrichment",()=>plotDot(true)],["Kaplan-Meier survival",()=>plotLines(true)],
+["Forest plot",plotForest],["Manhattan plot (GWAS)",plotManhattan],
+["ROC curves",plotROC],["Lollipop plot",plotLollipop],
+["Beeswarm / strip plot",plotBeeswarm],["Paired slope plot",plotSlope],
+["Genome track (signal)",plotTrack],["Alluvial plot",plotAlluvial],
+["Sankey diagram",plotSankey],["Venn diagram",plotVenn],
+["UpSet plot",plotUpset],["Circos / chord diagram",plotChord]];
+const PLOT_CATS={
+ highthroughput:["Volcano plot","UMAP clusters","MA plot","Heatmap","Marker dot plot (scRNA-seq)","Pathway enrichment","Manhattan plot (GWAS)","Genome track (signal)","UpSet plot","Circos / chord diagram","PCA"],
+ singlecell:["UMAP clusters","PCA","Marker dot plot (scRNA-seq)","Heatmap","Violin plot","Alluvial plot"],
+ clinical:["Kaplan-Meier survival","Forest plot","ROC curves","Boxplot","Beeswarm / strip plot"],
+ general:["Boxplot","Violin plot","Stacked composition (microbiome)","Time course","Lollipop plot","Beeswarm / strip plot","Paired slope plot"],
+ sets:["Venn diagram","UpSet plot","Alluvial plot","Sankey diagram","Circos / chord diagram"]};
+function visiblePlots(){let cat=applied.plotCat||"all";
+ return cat==="all"?PLOTS:PLOTS.filter(([t])=>PLOT_CATS[cat].includes(t));}
+function renderDetail(){let p=selected;
+ let cvd=["deuteranopia","protanopia","tritanopia","greyscale"].map(t=>
+  `<div class="cvdrow"><span>${t}</span><div class="sw">${p.cols.map(c=>`<div style="background:${sim(c,t)}"></div>`).join("")}</div></div>`).join("");
+ document.getElementById("detail").innerHTML=
+ `<h2 style="margin-top:0">${p.name} <small style="color:#667">(${p.type}${p.cb?", colourblind-friendly":""})</small></h2>
+  <p>${p.source}</p>
+  <div>${p.cols.map(c=>`<span class="hex" style="background:${c}" onclick="copyText('${c}')" title="Click to copy">${c}</span>`).join("")}</div>
+  <h3>Colourblind simulation</h3>${cvd}
+  <div class="copybtns">
+   <button onclick="copyPalette('hex')">Copy all hex codes</button>
+   <button onclick="copyPalette('r')">Copy R vector</button>
+   <button onclick="copyPalette('python')">Copy Python list</button>
+   <button onclick="copyPalette('ggplot')">Copy ggplot2 code</button>
+  </div>`;
+ let vp=visiblePlots();
+ document.getElementById("plotsHeading").textContent=
+  vp.length+" sample plot type"+(vp.length===1?"":"s")+
+  (applied.cvdPlots?" — deuteranopia preview":"");
+ let plotsEl=document.getElementById("plots");
+ plotsEl.innerHTML=vp.map(([t,f])=>`<div class="plot"><h4>${t}</h4>${f()}</div>`).join("");
+ plotsEl.classList.toggle("cvd-sim",!!applied.cvdPlots);
+ renderCMYK();
+}
+let applied={collection:"all",type:"all",search:"",journal:"all",
+ cbOnly:false,strictRG:false,useColourSearch:false,colourSearch:'#009E73',plotCat:"all",cvdPlots:false};
+function applyFilters(scroll=true,source){
+ if(source==="journal"){ // choosing a journal always shows ALL palettes
+  document.getElementById("collection").value="all";
+  document.getElementById("type").value="all";
+  document.getElementById("search").value="";
+  document.getElementById("cbOnly").checked=false;
+  document.getElementById("strictRG").checked=false;}applied={collection:document.getElementById("collection").value,
+ type:document.getElementById("type").value,
+ search:document.getElementById("search").value,
+ journal:document.getElementById("journal").value,
+ cbOnly:document.getElementById("cbOnly").checked,
+ strictRG:document.getElementById("strictRG").checked,
+ useColourSearch:document.getElementById("useColourSearch").checked,
+ colourSearch:document.getElementById("colourSearch").value,
+ plotCat:document.getElementById("plotCat").value,
+ cvdPlots:document.getElementById("cvdPlots").checked};
+ if(applied.journal!=="all"){
+   let jp=PALS.find(p=>p.name===applied.journal);
+   if(jp)selected=jp;}
+ renderDetail();renderGrid();
+ if(scroll)document.getElementById("detail").scrollIntoView({behavior:"smooth"});}
+document.addEventListener("keydown",e=>{if(e.key==="Enter")applyFilters()});
+function renderGrid(){let col=applied.collection,
+ ty=applied.type,q=applied.search.toLowerCase();
+ let list=PALS.filter(p=>(col==="all"||(col==="journal"&&JOURNAL.includes(p.name))||(col==="nature"&&NATURE.includes(p.name))||(col==="bio"&&BIO.includes(p.name)))
+  &&(!applied.cbOnly||p.cb)
+  &&(!applied.strictRG||!hasRedGreen(p.cols))
+  &&(!applied.useColourSearch||p.cols.some(c=>colourDist(c,applied.colourSearch)<70))
+  &&(ty==="all"||p.type===ty)&&p.name.includes(q));
+ if(applied.journal!=="all")
+  list.sort((a,b)=>(b.name===applied.journal)-(a.name===applied.journal));
+ document.getElementById("filterMsg").textContent=
+  "Showing "+list.length+" palette"+(list.length===1?"":"s")+
+  (applied.journal!=="all"
+   ?". The "+applied.journal+" journal palette is loaded above and shown first; all other palettes remain available below."
+   :". Click a palette card to preview it in the plots above.");
+ document.getElementById("grid").innerHTML=list.map(p=>
+ `<div class="card ${p.name===selected.name?'sel':''}" onclick="pick('${p.name}')">
+  <h4>${p.name}</h4><div class="sw">${p.cols.map(c=>`<div style="background:${c}"></div>`).join("")}</div>
+  <div class="meta">${p.type}${p.cb?" · colourblind-friendly":""} · ${p.cols.length} colours — click a code to copy</div>
+  <div class="codes">${p.cols.map(c=>`<span class="code" title="Click to copy ${c}" onclick="event.stopPropagation();copyText('${c}')">${c}</span>`).join("")}</div>
+  </div>`).join("");
+}
+function hasRedGreen(cols){let red=false,green=false;
+ for(let c of cols){let r=parseInt(c.slice(1,3),16)/255,g=parseInt(c.slice(3,5),16)/255,b=parseInt(c.slice(5,7),16)/255;
+  let mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<0.18)continue;
+  let h;if(mx===r)h=((g-b)/(mx-mn))%6;else if(mx===g)h=(b-r)/(mx-mn)+2;else h=(r-g)/(mx-mn)+4;
+  h=((h*60)+360)%360;
+  if(h<25||h>335)red=true; if(h>65&&h<175)green=true;}
+ return red&&green;}
+function resetAll(){document.getElementById("journal").value="all";
+ document.getElementById("collection").value="all";
+ document.getElementById("type").value="all";
+ document.getElementById("search").value="";
+ document.getElementById("cbOnly").checked=false;
+ document.getElementById("strictRG").checked=false;
+ document.getElementById("useColourSearch").checked=false;
+ document.getElementById("plotCat").value="all";
+ document.getElementById("cvdPlots").checked=false;
+ applyFilters(false);}
+function copyText(txt,msg){navigator.clipboard.writeText(txt).then(()=>{
+ let t=document.getElementById("toast");t.textContent=msg||("Copied "+txt);
+ t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1600);});}
+let alphaVal=1;
+function setAlpha(v){alphaVal=v/100;
+ document.getElementById("alphaVal").textContent=v+"%";
+ document.getElementById("plots").style.setProperty("--alpha",alphaVal);}
+function withAlpha(c){if(alphaVal>=1)return c;
+ let a=Math.round(alphaVal*255).toString(16).padStart(2,"0").toUpperCase();
+ return c+a;}
+function toCMYK(c){let r=parseInt(c.slice(1,3),16)/255,g=parseInt(c.slice(3,5),16)/255,b=parseInt(c.slice(5,7),16)/255;
+ let k=1-Math.max(r,g,b);
+ if(k>=1)return[0,0,0,100];
+ return [Math.round((1-r-k)/(1-k)*100),Math.round((1-g-k)/(1-k)*100),
+         Math.round((1-b-k)/(1-k)*100),Math.round(k*100)];}
+function renderCMYK(){let p=selected;
+ document.getElementById("cmyk").innerHTML=p.cols.map(c=>{
+  let v=toCMYK(c),txt="C"+v[0]+" M"+v[1]+" Y"+v[2]+" K"+v[3];
+  return `<span class="hex" style="background:${c}" title="Click to copy CMYK" onclick="copyText('${txt}','Copied ${txt}')">${c}<br><small>${txt}</small></span>`;}).join("");}
+function copyCMYK(){let txt=selected.cols.map(c=>{let v=toCMYK(c);
+ return c+" = C"+v[0]+" M"+v[1]+" Y"+v[2]+" K"+v[3];}).join("\n");
+ copyText(txt,"Copied CMYK values for "+selected.name);}
+function paletteOfDay(){let d=new Date();
+ let seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+ return PALS[seed%PALS.length];}
+let builder=[];
+function renderBuilder(){renderBuilderPreview();let el=document.getElementById("builder");
+ el.innerHTML=builder.map((c,i)=>`<span class="hex" style="background:${c}" title="Click to remove" onclick="builder.splice(${i},1);renderBuilder()">${c} ✕</span>`).join("");
+ let msg=document.getElementById("builderMsg");
+ if(builder.length<2){msg.textContent=builder.length?"Add at least one more colour for the colourblind check.":"Your palette is empty.";return;}
+ let worst=9;for(let i=0;i<builder.length;i++)for(let j=i+1;j<builder.length;j++){
+  let pa=sim(builder[i],"deuteranopia").match(/\d+/g).map(Number),
+      pb=sim(builder[j],"deuteranopia").match(/\d+/g).map(Number);
+  let d=Math.hypot(pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2])/255;if(d<worst)worst=d;}
+ msg.textContent=builder.length+" colours. Colourblind check (deuteranopia): closest pair distance "+
+  worst.toFixed(2)+(worst>=0.13?" — passes ✓":worst>=0.08?" — borderline ⚠":" — too similar ✗, consider changing a colour");}
+function builderPreviewSVG(kind){let c=builder.length?builder:["#BDBDBD"];
+ let col=i=>c[i%c.length],s="";
+ if(kind==="bars"){for(let i=0;i<6;i++){let h=40+((i*37)%110);
+   s+=`<rect x="${45+i*45}" y="${195-h}" width="32" height="${h}" fill="${col(i)}"/>`;}}
+ else if(kind==="scatter"){let seed=7;let rnd2=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let g=0;g<4;g++)for(let i=0;i<40;i++){
+   let x=60+g*65+(rnd2()-0.5)*55,y=100+(g%2?45:-45)+(rnd2()-0.5)*70;
+   s+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${col(g)}" opacity="0.85"/>`;}}
+ else if(kind==="volcano"){let seed=13;let rnd2=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let i=0;i<300;i++){let fc=(rnd2()-0.5)*7,p=Math.pow(rnd2(),1.6);
+   let x=172+fc*36,y=190-p*165;
+   let cc=p>0.72&&fc>1?col(1):p>0.72&&fc<-1?col(0):"#BDBDBD";
+   s+=`<circle cx="${x}" cy="${y}" r="2.4" fill="${cc}" opacity="0.85"/>`;}}
+ else{for(let i=0;i<5;i++){let y=35+i*36,w=60+((i*53)%190);
+   s+=`<rect x="45" y="${y}" width="${w}" height="20" rx="4" fill="${col(i)}"/>`;}}
+ return `<svg viewBox="0 0 345 215" width="100%">${s}</svg>`;}
+function renderBuilderPreview(){
+ document.getElementById("builderPreview").innerHTML=
+  [["Bar plot","bars"],["UMAP / scatter","scatter"],
+   ["Volcano plot","volcano"],["Horizontal bars","hbars"]]
+  .map(([t,k])=>`<div class="plot"><h4>${t}</h4>${builderPreviewSVG(k)}</div>`).join("");}
+function addSelectedToBuilder(){selected.cols.forEach(c=>{if(!builder.includes(c))builder.push(c)});renderBuilder();}
+function addCustom(){let v=document.getElementById("customHex").value.trim();
+ if(!/^#[0-9A-Fa-f]{6}$/.test(v)){alert("Please enter a hex code like #0072B2");return;}
+ builder.push(v.toUpperCase());renderBuilder();}
+function copyBuilder(fmt){if(!builder.length){alert("Your palette is empty");return;}
+ let txt=fmt==="hex"?builder.join(", "):
+  fmt==="r"?"c("+builder.map(c=>'"'+c+'"').join(", ")+")":
+  "["+builder.map(c=>"'"+c+"'").join(", ")+"]";
+ copyText(txt,"Copied your palette ("+builder.length+" colours)");}
+function download(name,blob){let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function exportGPL(){let txt="GIMP Palette\nName: ChromapH "+selected.name+"\nColumns: "+selected.cols.length+"\n#\n"+
+ selected.cols.map(c=>{let r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  return r+" "+g+" "+b+"\t"+c;}).join("\n")+"\n";
+ download("chromaph-"+selected.name+".gpl",new Blob([txt],{type:"text/plain"}));
+ copyText(selected.name,"Downloaded .gpl for "+selected.name);}
+function exportASE(){let cols=selected.cols;
+ let blocks=cols.map(c=>{let name=c;
+  let buf=new ArrayBuffer(2+2+name.length*2+2+4+12+2);
+  let v=new DataView(buf);let o=0;
+  v.setUint16(o,0x0001);o+=2;
+  let blockLen=2+name.length*2+2+4+12+2;
+  v.setUint32(o,blockLen);o+=4;
+  v.setUint16(o,name.length+1);o+=2;
+  for(let ch of name){v.setUint16(o,ch.charCodeAt(0));o+=2;}
+  v.setUint16(o,0);o+=2;
+  for(let ch of "RGB "){v.setUint8(o,ch.charCodeAt(0));o+=1;}
+  [1,3,5].forEach(i=>{v.setFloat32(o,parseInt(c.slice(i,i+2),16)/255);o+=4;});
+  v.setUint16(o,2);o+=2;
+  return buf;});
+ let head=new ArrayBuffer(12);let hv=new DataView(head);
+ hv.setUint32(0,0x41534546);hv.setUint16(4,1);hv.setUint16(6,0);
+ hv.setUint32(8,cols.length);
+ download("chromaph-"+selected.name+".ase",
+  new Blob([head,...blocks],{type:"application/octet-stream"}));
+ copyText(selected.name,"Downloaded .ase for "+selected.name);}
+function colourDist(a,b){let d=0;[1,3,5].forEach(i=>{
+ let x=parseInt(a.slice(i,i+2),16)-parseInt(b.slice(i,i+2),16);d+=x*x;});
+ return Math.sqrt(d);}
+function copyPalette(fmt){let p={name:selected.name,cols:selected.cols.map(withAlpha)},txt,msg;
+ if(fmt==="hex"){txt=p.cols.join(", ");msg="Copied all "+p.cols.length+" hex codes";}
+ else if(fmt==="r"){txt="c("+p.cols.map(c=>'"'+c+'"').join(", ")+")";msg="Copied R colour vector";}
+ else if(fmt==="python"){txt="["+p.cols.map(c=>"'"+c+"'").join(", ")+"]";msg="Copied Python list";}
+ else{txt='scale_fill_chromaph("'+p.name+'") + theme_chromaph()';msg="Copied ggplot2 code";}
+ copyText(txt,msg);}
+function pick(name){selected=PALS.find(p=>p.name===name);renderDetail();renderGrid();renderBuilder();
+document.getElementById("potd").innerHTML="Today: <b>"+paletteOfDay().name+"</b> "+
+ paletteOfDay().cols.map(c=>'<span style="display:inline-block;width:22px;height:22px;border-radius:5px;background:'+c+';margin-right:3px;vertical-align:middle"></span>').join("");
+document.getElementById("filterMsg").textContent="Showing all 150 palettes. Choose filters above and click Enter.";
+ document.getElementById("detail").scrollIntoView({behavior:"smooth"})}
+document.getElementById("filterMsg").textContent="Choose a collection and palette type above, then click Enter to see matching palettes.";
+renderDetail();renderGrid();renderBuilder();
+document.getElementById("potd").innerHTML="Today: <b>"+paletteOfDay().name+"</b> "+
+ paletteOfDay().cols.map(c=>'<span style="display:inline-block;width:22px;height:22px;border-radius:5px;background:'+c+';margin-right:3px;vertical-align:middle"></span>').join("");
+document.getElementById("filterMsg").textContent="Showing all 150 palettes. Choose filters above and click Enter.";
+</script></body></html>
