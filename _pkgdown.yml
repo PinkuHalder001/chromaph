@@ -1,0 +1,17 @@
+url: https://PinkuHalder001.github.io/chromaph/
+template:
+  bootstrap: 5
+home:
+  title: ChromapH
+  description: >
+    Publication colours for bioinformaticians: journal-ready,
+    nature-inspired and colourblind-checked palettes with ggplot2 scales,
+    a plot gallery, palette optimisation and an interactive Shiny app.
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [github]
+  components:
+    github:
+      icon: fa-github
+      href: https://github.com/PinkuHalder001/chromaph
