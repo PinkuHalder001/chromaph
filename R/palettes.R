@@ -174,7 +174,7 @@
     stop("Palette name must be a single string. See list_palettes().",
          call. = FALSE)
   }
-  key <- gsub("[\\s-]+", "_", tolower(trimws(name)))
+  key <- gsub("[[:space:]-]+", "_", tolower(trimws(name)))
   key <- gsub("_+", "_", key)
   if (key %in% names(.journal_palettes)) return(key)
   d <- utils::adist(key, names(.journal_palettes))[1, ]
