@@ -50,7 +50,8 @@ test_that("semantic palettes colour ordinary data without warnings", {
   skip_if_not_installed("ggplot2")
   for (pal in c("mutation_classes", "copy_number", "dna_bases",
                 "volcano_groups", "qc_status", "cell_cycle",
-                "rna_bases", "blue_orange")) {
+                "rna_bases", "blue_orange", "rdpu", "viridis",
+                "expression")) {
     p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width,
                                              colour = Species)) +
       ggplot2::geom_point() + scale_colour_chromaph(pal)
