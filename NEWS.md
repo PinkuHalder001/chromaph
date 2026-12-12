@@ -5,6 +5,10 @@
   with ordinary data whose levels do not match the palette names.
   `scale_colour_chromaph()` / `scale_fill_chromaph()` now colour groups
   in order by default; use `named = TRUE` for exact name matching.
+* Sequential/diverging palettes (e.g. `rdpu`, `viridis`) no longer error
+  with "Discrete value supplied to a continuous scale" on group data:
+  every palette now works discretely by default (sampled evenly), and
+  `discrete = FALSE` gives the continuous gradient for heatmaps.
 
 # chromaph 0.6.0
 
