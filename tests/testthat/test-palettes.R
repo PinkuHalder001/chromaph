@@ -45,3 +45,18 @@ test_that("ggplot scales build", {
   expect_s3_class(p, "ggplot")
   expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
 })
+
+test_that("semantic palettes colour ordinary data without warnings", {
+  skip_if_not_installed("ggplot2")
+  for (pal in c("mutation_classes", "copy_number", "dna_bases",
+                "volcano_groups", "qc_status", "cell_cycle",
+                "rna_bases", "blue_orange")) {
+    p <- ggplot2::ggplot(iris, ggplot2::aes(Sepal.Length, Sepal.Width,
+                                             colour = Species)) +
+      ggplot2::geom_point() + scale_colour_chromaph(pal)
+    built <- suppressWarnings(ggplot2::ggplot_build(p))
+    cols <- unique(built$data[[1]]$colour)
+    expect_false(any(is.na(cols)), info = pal)
+    expect_gte(length(cols), 3L)
+  }
+})
