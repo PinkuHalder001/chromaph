@@ -1,4 +1,4 @@
-# chromaph 0.6.1
+# chromaph 0.6.2
 
 * Fixed semantic palettes (`mutation_classes`, `copy_number`, `dna_bases`,
   ...) warning "No shared levels found" and dropping colours when used
