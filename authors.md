@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/PinkuHalder001/chromaph/blob/v0.6.3/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/PinkuHalder001/chromaph/blob/main/DESCRIPTION)
 
 Halder P (2026). *chromaph: Publication Colours for Bioinformatics and
 High-Impact Journals*. R package version 0.6.3,
