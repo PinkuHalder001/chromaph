@@ -59,7 +59,20 @@ scale_fill_journal <- function(palette = "okabe_ito", discrete = NULL,
       }
       return(ggplot2::scale_fill_manual(values = named_cols, ...))
     }
-    pal <- function(n) unname(journal_palette(palette, n, direction))
+    pal <- function(n) {
+      cols <- unname(journal_palette(palette, direction = direction))
+      if (n <= length(cols)) {
+        return(cols[seq_len(n)])
+      }
+      # More groups than palette colours (e.g. a 2-colour palette with
+      # 3 groups): interpolate instead of erroring, so every palette
+      # works in ggplot2, but warn that colours are no longer distinct
+      # palette entries.
+      warning("Palette '", palette, "' has only ", length(cols),
+              " colours for ", n, " groups; interpolating. ",
+              "Consider a palette with more colours.", call. = FALSE)
+      grDevices::colorRampPalette(cols)(n)
+    }
     if (utils::packageVersion("ggplot2") >= "3.5.0") {
       ggplot2::discrete_scale(aesthetic, palette = pal, ...)
     } else {
