@@ -5,6 +5,9 @@
   with ordinary data whose levels do not match the palette names.
   `scale_colour_chromaph()` / `scale_fill_chromaph()` now colour groups
   in order by default; use `named = TRUE` for exact name matching.
+* Palette names are forgiving everywhere: case, spaces and hyphens are
+  normalised (`"Nature Methods"` = `"nature-methods"` =
+  `"nature_methods"`), and typos error with closest matches suggested.
 * Sequential/diverging palettes (e.g. `rdpu`, `viridis`) no longer error
   with "Discrete value supplied to a continuous scale" on group data:
   every palette now works discretely by default (sampled evenly), and
