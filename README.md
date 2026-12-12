@@ -57,7 +57,7 @@ a 24-plot-type gallery, and an interactive Shiny app.
 - 🖨️ **CMYK print values**: `chromaph_cmyk("nature")` for Illustrator/InDesign
 - 💧 **Opacity control**: `chromaph_alpha("nature", 0.6)` for dense
   UMAP/volcano points
-- 🌐 **No-install web preview**: [preview.html](preview.html) — all 150
+- 🌐 **No-install web preview**: [interactive preview](https://PinkuHalder001.github.io/chromaph/preview.html) — all 150
   palettes with click-to-copy hex codes, build-your-own palette with live
   colourblind checking, .ase/.gpl export, user guide and disclaimer;
   the same interface runs in R via `run_chromaph_app()`
