@@ -162,6 +162,7 @@ optimise_palette <- function(n = 20, colourblind = TRUE,
 #' assign_colours(c("T cells", "B cells", "NK cells", "Monocytes"))
 assign_colours <- function(groups, palette = "scrna_clusters",
                            file = NULL) {
+  palette <- .resolve_palette(palette)
   groups <- unique(trimws(as.character(groups)))
   groups <- groups[!is.na(groups) & nzchar(groups)]
   if (length(groups) == 0) {
