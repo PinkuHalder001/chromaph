@@ -1,3 +1,11 @@
+# chromaph 0.6.1
+
+* Fixed semantic palettes (`mutation_classes`, `copy_number`, `dna_bases`,
+  ...) warning "No shared levels found" and dropping colours when used
+  with ordinary data whose levels do not match the palette names.
+  `scale_colour_chromaph()` / `scale_fill_chromaph()` now colour groups
+  in order by default; use `named = TRUE` for exact name matching.
+
 # chromaph 0.6.0
 
 * Palette collection expanded to 150 palettes, 83 of them
