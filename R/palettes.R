@@ -164,6 +164,26 @@
   )
 )
 
+
+# Resolve a user-supplied palette name forgivingly: case, spaces and
+# hyphens are normalised ("Nature Methods", "nature-methods" and
+# "nature_methods" all work). Unknown names error with the closest
+# matches suggested, so a typo is easy to fix.
+.resolve_palette <- function(name) {
+  if (!is.character(name) || length(name) != 1 || is.na(name)) {
+    stop("Palette name must be a single string. See list_palettes().",
+         call. = FALSE)
+  }
+  key <- gsub("[\\s-]+", "_", tolower(trimws(name)))
+  key <- gsub("_+", "_", key)
+  if (key %in% names(.journal_palettes)) return(key)
+  d <- utils::adist(key, names(.journal_palettes))[1, ]
+  close <- names(.journal_palettes)[order(d)][seq_len(3)]
+  stop("Unknown palette '", name, "'. Did you mean: ",
+       paste0("'", close, "'", collapse = ", "),
+       "? See list_palettes() for all 150.", call. = FALSE)
+}
+
 #' List available palettes
 #'
 #' @param type Optional filter: `"qualitative"`, `"sequential"` or
@@ -205,10 +225,8 @@ list_palettes <- function(type = NULL, colourblind = FALSE) {
 #' journal_palette("nature", 4)
 #' journal_palette("viridis", 100)
 journal_palette <- function(name = "okabe_ito", n = NULL, direction = 1) {
+  name <- .resolve_palette(name)
   p <- .journal_palettes[[name]]
-  if (is.null(p)) {
-    stop("Unknown palette '", name, "'. See list_palettes().", call. = FALSE)
-  }
   if (!direction %in% c(1, -1)) {
     stop("`direction` must be 1 or -1.", call. = FALSE)
   }
