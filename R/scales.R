@@ -1,12 +1,15 @@
 #' ggplot2 colour scales using journal palettes
 #'
-#' Drop-in replacements for ggplot2 scales. Discrete scales are used for
-#' qualitative palettes; continuous scales for sequential/diverging ones
-#' (or set `discrete = FALSE`).
+#' Drop-in replacements for ggplot2 scales. By default every palette
+#' works for discrete (group) data: qualitative palettes use their
+#' colours in order and sequential/diverging palettes are sampled
+#' evenly. For continuous data (heatmaps, intensity, fold-change)
+#' set `discrete = FALSE` to get a gradient scale.
 #'
 #' @param palette Palette name, see [list_palettes()].
-#' @param discrete Logical; use a discrete scale? Defaults to `TRUE` for
-#'   qualitative palettes and `FALSE` otherwise.
+#' @param discrete Logical; use a discrete (group) scale? Default
+#'   `TRUE` for every palette. Set `FALSE` for continuous data to get
+#'   a gradient scale.
 #' @param direction `1` or `-1` to reverse the palette.
 #' @param named Logical; map semantic palettes (e.g. `dna_bases`,
 #'   `mutation_classes`) by colour name instead of by factor order?
@@ -45,7 +48,7 @@ scale_fill_journal <- function(palette = "okabe_ito", discrete = NULL,
     stop("Unknown palette '", palette, "'. See list_palettes().",
          call. = FALSE)
   }
-  if (is.null(discrete)) discrete <- p$type == "qualitative"
+  if (is.null(discrete)) discrete <- TRUE
   if (discrete) {
     named_cols <- journal_palette(palette, direction = direction)
     if (isTRUE(named) && !is.null(names(named_cols)) &&
@@ -61,6 +64,11 @@ scale_fill_journal <- function(palette = "okabe_ito", discrete = NULL,
     }
     pal <- function(n) {
       cols <- unname(journal_palette(palette, direction = direction))
+      if (p$type != "qualitative") {
+        # Sequential/diverging palette used for groups: sample evenly
+        # across the gradient so groups are well separated.
+        return(grDevices::colorRampPalette(cols)(n))
+      }
       if (n <= length(cols)) {
         return(cols[seq_len(n)])
       }
