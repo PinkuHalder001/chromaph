@@ -8,6 +8,12 @@
 #' @param discrete Logical; use a discrete scale? Defaults to `TRUE` for
 #'   qualitative palettes and `FALSE` otherwise.
 #' @param direction `1` or `-1` to reverse the palette.
+#' @param named Logical; map semantic palettes (e.g. `dna_bases`,
+#'   `mutation_classes`) by colour name instead of by factor order?
+#'   Only use `TRUE` when your data levels match the palette names
+#'   exactly (e.g. levels are `A`, `C`, `G`, `T`); otherwise ggplot2
+#'   warns that no levels are shared and points get no colour.
+#'   Default `FALSE` colours groups in order for any data.
 #' @param ... Passed to the underlying ggplot2 scale.
 #' @return A ggplot2 scale.
 #' @export
@@ -17,8 +23,8 @@
 #'   geom_boxplot() +
 #'   scale_colour_journal("nature")
 scale_colour_journal <- function(palette = "okabe_ito", discrete = NULL,
-                                 direction = 1, ...) {
-  .journal_scale("colour", palette, discrete, direction, ...)
+                                 direction = 1, named = FALSE, ...) {
+  .journal_scale("colour", palette, discrete, direction, named, ...)
 }
 
 #' @rdname scale_colour_journal
@@ -28,11 +34,12 @@ scale_color_journal <- scale_colour_journal
 #' @rdname scale_colour_journal
 #' @export
 scale_fill_journal <- function(palette = "okabe_ito", discrete = NULL,
-                               direction = 1, ...) {
-  .journal_scale("fill", palette, discrete, direction, ...)
+                               direction = 1, named = FALSE, ...) {
+  .journal_scale("fill", palette, discrete, direction, named, ...)
 }
 
-.journal_scale <- function(aesthetic, palette, discrete, direction, ...) {
+.journal_scale <- function(aesthetic, palette, discrete, direction,
+                           named = FALSE, ...) {
   p <- .journal_palettes[[palette]]
   if (is.null(p)) {
     stop("Unknown palette '", palette, "'. See list_palettes().",
@@ -41,9 +48,12 @@ scale_fill_journal <- function(palette = "okabe_ito", discrete = NULL,
   if (is.null(discrete)) discrete <- p$type == "qualitative"
   if (discrete) {
     named_cols <- journal_palette(palette, direction = direction)
-    if (!is.null(names(named_cols)) && all(nzchar(names(named_cols)))) {
-      # Semantic palettes (dna_bases, volcano_groups, ...) must map by
-      # name, not by factor order: A must always get the A colour.
+    if (isTRUE(named) && !is.null(names(named_cols)) &&
+        all(nzchar(names(named_cols)))) {
+      # Semantic palettes (dna_bases, volcano_groups, ...) can map by
+      # name so A always gets the A colour -- but only when the user
+      # asks, because named manual scales warn and drop colours when
+      # data levels do not match the palette names.
       if (aesthetic == "colour") {
         return(ggplot2::scale_colour_manual(values = named_cols, ...))
       }
