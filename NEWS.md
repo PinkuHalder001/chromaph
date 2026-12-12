@@ -1,4 +1,12 @@
-# chromaph 0.6.2
+# chromaph 0.6.3
+
+* Fixed a regression in the forgiving-name code: the pattern `"[\\s-]+"`
+  matches a literal "s" in R's default regex engine, so every palette
+  whose name contains "s" (e.g. `fluorescence`, `scrna_clusters`,
+  `nature_methods`) errored as unknown. Now uses `"[[:space:]-]+"`, with
+  a regression test that every listed palette name resolves to itself.
+
+# chromaph 0.6.3
 
 * Fixed semantic palettes (`mutation_classes`, `copy_number`, `dna_bases`,
   ...) warning "No shared levels found" and dropping colours when used
