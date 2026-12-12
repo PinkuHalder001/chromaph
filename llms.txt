@@ -61,10 +61,10 @@ Sample graphs coloured with ChromapH
   Illustrator/InDesign
 - 💧 **Opacity control**: `chromaph_alpha("nature", 0.6)` for dense
   UMAP/volcano points
-- 🌐 **No-install web preview**:
-  [preview.html](https://PinkuHalder001.github.io/chromaph/preview.md) —
-  all 150 palettes with click-to-copy hex codes, build-your-own palette
-  with live colourblind checking, .ase/.gpl export, user guide and
+- 🌐 **No-install web preview**: [interactive
+  preview](https://PinkuHalder001.github.io/chromaph/preview.html) — all
+  150 palettes with click-to-copy hex codes, build-your-own palette with
+  live colourblind checking, .ase/.gpl export, user guide and
   disclaimer; the same interface runs in R via
   [`run_chromaph_app()`](https://PinkuHalder001.github.io/chromaph/reference/run_chromaph_app.md)
 
