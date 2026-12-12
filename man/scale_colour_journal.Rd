@@ -15,7 +15,13 @@ scale_colour_journal(
   named = FALSE,
   ...
 )
-scale_color_journal(palette = "okabe_ito", discrete = NULL, direction = 1, ...)
+scale_color_journal(
+  palette = "okabe_ito",
+  discrete = NULL,
+  direction = 1,
+  named = FALSE,
+  ...
+)
 scale_fill_journal(
   palette = "okabe_ito",
   discrete = NULL,
