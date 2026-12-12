@@ -89,11 +89,11 @@ ggplot(df, aes(treatment, expression, fill = treatment)) +
 # Continuous and diverging data
 ggplot(df, aes(x, y, fill = value)) +
   geom_tile() +
-  scale_fill_chromaph("viridis")          # heatmap / intensity
+  scale_fill_chromaph("viridis", discrete = FALSE)          # heatmap / intensity
 
 ggplot(df, aes(x, y, fill = log2fc)) +
   geom_tile() +
-  scale_fill_chromaph("blue_white_orange") # fold-change
+  scale_fill_chromaph("blue_white_orange", discrete = FALSE) # fold-change
 
 # Just the hex codes (base R, ComplexHeatmap, Illustrator, ...)
 chromaph_palette("cell", 5)
