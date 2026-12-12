@@ -1,6 +1,6 @@
 Package: chromaph
 Title: Publication Colours for Bioinformatics and High-Impact Journals
-Version: 0.6.1
+Version: 0.6.2
 Authors@R: person("Pinku", "Halder", role = c("aut", "cre"),
            email = "pinkuhaldericm@gmail.com")
 Description: Curated colour palettes for life-science figures, organised by
