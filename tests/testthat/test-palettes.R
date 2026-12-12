@@ -61,3 +61,17 @@ test_that("semantic palettes colour ordinary data without warnings", {
     expect_gte(length(cols), 3L)
   }
 })
+
+test_that("palette names are forgiving and typos suggest matches", {
+  expect_identical(journal_palette("Nature Methods"),
+                   journal_palette("nature_methods"))
+  expect_identical(journal_palette("nature-methods"),
+                   journal_palette("nature_methods"))
+  expect_identical(journal_palette(" OKABE_ITO "),
+                   journal_palette("okabe_ito"))
+  expect_error(journal_palette("natur"), "Did you mean")
+  lp <- list_palettes()
+  expect_equal(nrow(lp), 150L)
+  expect_equal(anyDuplicated(lp$name), 0L)
+  expect_true(all(grepl("^[a-z][a-z0-9_]*$", lp$name)))
+})
