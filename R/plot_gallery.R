@@ -3,8 +3,8 @@
 # in that plot type before committing.
 
 .demo_colours <- function(palette, n) {
+  palette <- .resolve_palette(palette)
   info <- .journal_palettes[[palette]]
-  if (is.null(info)) stop("Unknown palette '", palette, "'", call. = FALSE)
   if (info$type == "qualitative" && length(info$colours) >= n) {
     unname(journal_palette(palette, n))
   } else if (info$type == "qualitative") {
