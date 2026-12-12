@@ -58,7 +58,7 @@ simulate_cvd <- function(colours,
 #' check_palette("okabe_ito")
 #' check_palette(c("#FF0000", "#00FF00"))
 check_palette <- function(name = "okabe_ito", n = NULL) {
-  colours <- if (length(name) == 1 && name %in% names(.journal_palettes)) {
+  colours <- if (length(name) == 1 && !grepl("^#", name)) {
     journal_palette(name, n)
   } else {
     name
@@ -93,7 +93,7 @@ check_palette <- function(name = "okabe_ito", n = NULL) {
 #' @examples
 #' preview_palette("nature", cvd = TRUE)
 preview_palette <- function(name = "okabe_ito", n = NULL, cvd = TRUE) {
-  colours <- if (length(name) == 1 && name %in% names(.journal_palettes)) {
+  colours <- if (length(name) == 1 && !grepl("^#", name)) {
     journal_palette(name, n)
   } else {
     if (!is.null(n)) name <- name[seq_len(min(n, length(name)))]
