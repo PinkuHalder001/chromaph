@@ -43,11 +43,8 @@ scale_fill_journal <- function(palette = "okabe_ito", discrete = NULL,
 
 .journal_scale <- function(aesthetic, palette, discrete, direction,
                            named = FALSE, ...) {
+  palette <- .resolve_palette(palette)
   p <- .journal_palettes[[palette]]
-  if (is.null(p)) {
-    stop("Unknown palette '", palette, "'. See list_palettes().",
-         call. = FALSE)
-  }
   if (is.null(discrete)) discrete <- TRUE
   if (discrete) {
     named_cols <- journal_palette(palette, direction = direction)
