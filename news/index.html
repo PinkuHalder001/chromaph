@@ -32,13 +32,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.3" id="chromaph-063">chromaph 0.6.3<a class="anchor" aria-label="anchor" href="#chromaph-063"></a></h2>
-<ul><li>Fixed a regression in the forgiving-name code: the pattern <code>"[\\s-]+"</code> matches a literal “s” in R’s default regex engine, so every palette whose name contains “s” (e.g. <code>fluorescence</code>, <code>scrna_clusters</code>, <code>nature_methods</code>) errored as unknown. Now uses <code>"[[:space:]-]+"</code>, with a regression test that every listed palette name resolves to itself.</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.3" id="chromaph-063-1">chromaph 0.6.3<a class="anchor" aria-label="anchor" href="#chromaph-063-1"></a></h2>
-<ul><li>Fixed semantic palettes (<code>mutation_classes</code>, <code>copy_number</code>, <code>dna_bases</code>, …) warning “No shared levels found” and dropping colours when used with ordinary data whose levels do not match the palette names. <code><a href="../reference/scale_colour_journal.html">scale_colour_chromaph()</a></code> / <code><a href="../reference/scale_colour_journal.html">scale_fill_chromaph()</a></code> now colour groups in order by default; use <code>named = TRUE</code> for exact name matching.</li>
-<li>Palette names are forgiving everywhere: case, spaces and hyphens are normalised (<code>"Nature Methods"</code> = <code>"nature-methods"</code> = <code>"nature_methods"</code>), and typos error with closest matches suggested.</li>
-<li>Sequential/diverging palettes (e.g. <code>rdpu</code>, <code>viridis</code>) no longer error with “Discrete value supplied to a continuous scale” on group data: every palette now works discretely by default (sampled evenly), and <code>discrete = FALSE</code> gives the continuous gradient for heatmaps.</li>
+<ul><li><p>Fixed a regression in the forgiving-name code: the pattern <code>"[\\s-]+"</code> matches a literal “s” in R’s default regex engine, so every palette whose name contains “s” (e.g. <code>fluorescence</code>, <code>scrna_clusters</code>, <code>nature_methods</code>) errored as unknown. Now uses <code>"[[:space:]-]+"</code>, with a regression test that every listed palette name resolves to itself.</p></li>
+<li><p>Fixed semantic palettes (<code>mutation_classes</code>, <code>copy_number</code>, <code>dna_bases</code>, …) warning “No shared levels found” and dropping colours when used with ordinary data whose levels do not match the palette names. <code><a href="../reference/scale_colour_journal.html">scale_colour_chromaph()</a></code> / <code><a href="../reference/scale_colour_journal.html">scale_fill_chromaph()</a></code> now colour groups in order by default; use <code>named = TRUE</code> for exact name matching.</p></li>
+<li><p>Palette names are forgiving everywhere: case, spaces and hyphens are normalised (<code>"Nature Methods"</code> = <code>"nature-methods"</code> = <code>"nature_methods"</code>), and typos error with closest matches suggested.</p></li>
+<li><p>Sequential/diverging palettes (e.g. <code>rdpu</code>, <code>viridis</code>) no longer error with “Discrete value supplied to a continuous scale” on group data: every palette now works discretely by default (sampled evenly), and <code>discrete = FALSE</code> gives the continuous gradient for heatmaps.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="chromaph-060">chromaph 0.6.0<a class="anchor" aria-label="anchor" href="#chromaph-060"></a></h2>

@@ -8,8 +8,6 @@
   `nature_methods`) errored as unknown. Now uses `"[[:space:]-]+"`, with
   a regression test that every listed palette name resolves to itself.
 
-## chromaph 0.6.3
-
 - Fixed semantic palettes (`mutation_classes`, `copy_number`,
   `dna_bases`, …) warning “No shared levels found” and dropping colours
   when used with ordinary data whose levels do not match the palette
@@ -19,9 +17,11 @@
   [`scale_fill_chromaph()`](https://PinkuHalder001.github.io/chromaph/reference/scale_colour_journal.md)
   now colour groups in order by default; use `named = TRUE` for exact
   name matching.
+
 - Palette names are forgiving everywhere: case, spaces and hyphens are
   normalised (`"Nature Methods"` = `"nature-methods"` =
   `"nature_methods"`), and typos error with closest matches suggested.
+
 - Sequential/diverging palettes (e.g. `rdpu`, `viridis`) no longer error
   with “Discrete value supplied to a continuous scale” on group data:
   every palette now works discretely by default (sampled evenly), and
