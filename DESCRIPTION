@@ -1,11 +1,11 @@
 Package: chromaph
 Title: Publication Colours for Bioinformatics and High-Impact Journals
-Version: 0.6.3
+Version: 0.6.4
 Authors@R: person("Pinku", "Halder", role = c("aut", "cre"),
            email = "pinkuhaldericm@gmail.com")
 Description: Curated colour palettes for life-science figures, organised by
     journal style (Nature, Science, Cell Press, The Lancet, NEJM, JAMA and
-    more), with a dedicated colourblind-friendly collection, ggplot2 scales
+    more), with a dedicated colourblind-friendly collection, 'ggplot2' scales
     and themes, colour-vision-deficiency simulation, palette checking, and
     journal-sized figure export. Journal palettes are inspired by each
     journal's published figure style and accessibility guidance; most

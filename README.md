@@ -231,8 +231,8 @@ export_palette("coral_reef", "python")  # same colours in matplotlib
 ## 🤝 Contributing
 
 Palette suggestions, bug reports and pull requests are welcome — see
-[CONTRIBUTING.md](CONTRIBUTING.md). Please follow the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+[CONTRIBUTING.md](https://github.com/PinkuHalder001/chromaph/blob/main/CONTRIBUTING.md). Please follow the
+[Code of Conduct](https://github.com/PinkuHalder001/chromaph/blob/main/CODE_OF_CONDUCT.md).
 
 ## 📚 Citation
 
@@ -251,7 +251,7 @@ citation("chromaph")
 
 ChromapH is released under the **MIT Licence** — free to use, copy,
 modify and distribute, including commercially, with attribution. See
-[LICENSE.md](LICENSE.md) for the full text.
+[LICENSE.md](https://github.com/PinkuHalder001/chromaph/blob/main/LICENSE.md) for the full text.
 
 Copyright © 2026 Pinku Halder.
 
