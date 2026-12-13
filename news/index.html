@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">chromaph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,10 @@
       <small>Source: <a href="https://github.com/PinkuHalder001/chromaph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.4" id="chromaph-064">chromaph 0.6.4<a class="anchor" aria-label="anchor" href="#chromaph-064"></a></h2>
+<ul><li>CRAN resubmission fixes requested by the CRAN team: single-quoted ‘ggplot2’ as a software name in the DESCRIPTION, and replaced relative file links in the README (CONTRIBUTING.md, CODE_OF_CONDUCT.md, LICENSE.md) with full URLs so no invalid file URIs remain.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.3" id="chromaph-063">chromaph 0.6.3<a class="anchor" aria-label="anchor" href="#chromaph-063"></a></h2>
 <ul><li><p>Fixed a regression in the forgiving-name code: the pattern <code>"[\\s-]+"</code> matches a literal “s” in R’s default regex engine, so every palette whose name contains “s” (e.g. <code>fluorescence</code>, <code>scrna_clusters</code>, <code>nature_methods</code>) errored as unknown. Now uses <code>"[[:space:]-]+"</code>, with a regression test that every listed palette name resolves to itself.</p></li>

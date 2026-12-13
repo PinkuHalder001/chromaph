@@ -1,5 +1,12 @@
 # Changelog
 
+## chromaph 0.6.4
+
+- CRAN resubmission fixes requested by the CRAN team: single-quoted
+  ‘ggplot2’ as a software name in the DESCRIPTION, and replaced relative
+  file links in the README (CONTRIBUTING.md, CODE_OF_CONDUCT.md,
+  LICENSE.md) with full URLs so no invalid file URIs remain.
+
 ## chromaph 0.6.3
 
 - Fixed a regression in the forgiving-name code: the pattern `"[\\s-]+"`
